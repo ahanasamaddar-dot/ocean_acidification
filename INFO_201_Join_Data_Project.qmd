@@ -1,0 +1,429 @@
+---
+title: "Global CO₂ Emissions and Ocean Acidification"
+subtitle: "Comparing worldwide carbon dioxide emissions with ocean pH observations"
+author: "Ahana Samaddar, Sirisha Pyakurel, Aditi Kesarwani"
+date: today
+format:
+  html:
+    theme: cyborg
+    number-sections: true
+    embed-resources: true
+---
+
+# Data files and project setup
+
+The datasets used for this research are as follows:
+
+- `annual-co2-emissions-per-country.csv`
+- `GLODAPv3_Merged_Master_File.csv`
+
+The filenames below match the filenames currently being used in this project. If either filename changes, update the corresponding variable.
+
+The GLODAP merged master CSV can be very large. The import code selects only the columns needed for this analysis.
+
+```{r}
+
+#Loads tidyverse library to use in data cleaning
+library(tidyverse)
+
+#loading both CO2 and ocean acidification datasets
+co2_file <- "annual-co2-emissions-per-country.csv"
+glodap_file <- "GLODAPv3_Merged_Master_File.csv"
+
+#Checks if both files exist in the current working directory
+file.exists(co2_file)
+file.exists(glodap_file)
+```
+
+Both file checks should return `TRUE` before continuing.
+
+# Dataset 1: Worldwide CO₂ emissions
+
+## Source and collection
+
+Dataset 1 is **Annual CO₂ emissions per country** from Our World in Data (OWID). The CSV file contains annual CO₂ emissions for countries, regions, and the world total. OWID identifies the Global Carbon Project's Global Carbon Budget as the original source for this CO₂ emissions dataset. The metric is annual territorial CO₂ emissions in tons.
+
+Sources:
+
+- [Our World in Data: Annual CO₂ emissions](https://ourworldindata.org/grapher/annual-co2-emissions-per-country)
+- [Our World in Data: CO₂ dataset sources and methods](https://ourworldindata.org/co2-dataset-sources)
+- [Global Carbon Project](https://globalcarbonbudget.org/)
+
+## What the dataset represents
+
+Each row represents one entity in one year. `Entity` identifies the country, region, or aggregate; `Code` contains its country or entity code when one is available; `Year` is the year; and `Annual CO₂ emissions` is the amount of CO₂ emitted during that year, measured in tons.
+
+The dataset contains both individual countries and aggregate entities such as `World`. For this project, the analysis uses the `World` rows so that the emissions measure has worldwide coverage consistent with the ocean acidification dataset.
+
+## Import and inspect Dataset 1
+
+```{r}
+#Loads CSV file into 'co2_raw' dataframe, hiding the column-type messages
+co2_raw <- read_csv(co2_file, show_col_types = FALSE)
+
+glimpse(co2_raw)
+
+#Checks the dataset dimensions, returning the total number of rows and columns
+dim(co2_raw)
+
+head(co2_raw)
+```
+
+Some `Code` values are blank because the file includes aggregate entities as well as individual countries. A blank code does not automatically mean the emissions value is missing. The `World` aggregate is identified by its `Entity` value.
+
+## Select worldwide emissions
+
+```{r}
+#Isolates the global emissions data and cleans the data and column titles
+world_emissions <- co2_raw %>%
+  filter(Entity == "World") %>%
+ 
+ 
+#Creates new columns in the dataset, but drops every other column not explicitly mentioned
+  transmute(
+    year = as.integer(Year),                          #Converts the year to an integer
+    annual_co2_emissions = `Annual CO₂ emissions`,    # Renames the CO2 column
+  ) %>%
+  arrange(year)                                   # Arranges rows chronologically by year
+
+
+glimpse(world_emissions)
+head(world_emissions)
+
+#Prints the last 6 rows to check the most recent years in the dataset
+tail(world_emissions)
+```
+
+# Dataset 2: Worldwide ocean acidification observations
+
+## Source and collection
+
+Dataset 2 is the merged GLODAP oceanographic dataset. GLODAP contains oceanographic measurements contributed by research cruises from around the world, and compiled by the GLODAP research community. The merged product standardizes variables and cleans the so measurements from different cruises can be compared more consistently.
+
+The merged file is available from the GLODAP website and NOAA's National Centers for Environmental Information (NCEI) archive. The observations were collected by oceanographic research teams using ship-based sampling, including water samples taken at recorded depths. The dataset is worldwide, but cruise observations are not evenly distributed across every ocean location or year.
+
+Sources:
+
+- [GLODAP merged data products](https://glodap.info/)
+- [NOAA Ocean Carbon and Acidification Data System](https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system)
+
+## What the dataset represents
+
+Each row represents a water sample from a particular cruise, station, cast, date, location, and depth. The columns used in this project include:
+
+| Column | Meaning |
+|:-----------------------------------|:-----------------------------------|
+| `expocode` | Research cruise identifier |
+| `cruise`, `station`, `cast` | Cruise and sampling identifiers |
+| `year`, `month`, `day` | Date the sample was collected |
+| `latitude`, `longitude` | Geographic location |
+| `depth` | Sample depth in meters |
+| `temperature` | Water temperature |
+| `salinity` | Water salinity |
+| `tco2` | Total dissolved inorganic carbon |
+| `talk` | Total alkalinity |
+| `phtsinsitutp` | Seawater pH on the total scale at in-situ temperature and pressure |
+| `phtsinsitutpf` | Quality flag associated with `phtsinsitutp` |
+| `fco2` | Fugacity of CO₂ |
+
+For the main analysis, `phtsinsitutp` is used because it represents pH at the sample's temperature and pressure. Lower pH values indicate more acidic conditions.
+
+The GLODAP files may use `-9999` as a missing-value code. The code below converts numeric `-9999` values to `NA` before calculating summaries or making graphs.
+
+## Import and inspect Dataset 2
+
+The GLODAP master CSV is large, so the import selects only the columns used in this project. `any_of()` allows the import to continue if an optional column is not present. The key pH and flag columns are checked after import.
+
+```{r}
+#Creates a vector of the column titles from the GLODAP dataset
+glodap_columns <- c(
+  "expocode", "cruise", "station", "cast",
+  "year", "month", "day",
+  "latitude", "longitude", "depth",
+  "temperature", "salinity",
+  "tco2", "talk",
+  "phts25p0", "phts25p0f",
+  "phtsinsitutp", "phtsinsitutpf",
+  "fco2", "region"
+)
+
+glodap_raw <- read_csv(
+  glodap_file,
+  na = c("", "NA"),
+  col_select = any_of(glodap_columns),
+  show_col_types = FALSE
+)
+
+glodap_raw <- glodap_raw %>%
+  mutate(
+    across(              # Apply a transformation across multiple columns simultaneously    
+      where(is.numeric), # Target only the numeric columns in the dataset (ignoring text, dates, or factors)
+      ~ na_if(.x, -9999) # A function that replaces -9999 with NA (missing) across all columns
+    )
+  )
+
+glimpse(glodap_raw)
+
+#Prints the dimensions of the dataset
+dim(glodap_raw)
+head(glodap_raw)
+```
+
+## Prepare surface-ocean pH observations
+
+This project defines surface observations as samples collected at depths of 10 meters or less. This is an analytical choice for focusing on the upper ocean, not a claim that all surface processes occur exactly within the top 10 meters.
+
+The following example keeps flag 2 observations. Use this filter only after confirming in the matching GLODAP documentation that flag 2 represents the acceptable measured values for this variable in your file.
+
+```{r}
+ocean_surface <- glodap_raw %>%
+  filter(
+    #Removes missing (NA) values from the GLODAP dataset
+    !is.na(year),
+    !is.na(month),
+    !is.na(day),
+    !is.na(depth),
+    #Keeps only surface ocean data, 0-10 meters deep
+    depth >= 0,
+    depth <= 10,
+    !is.na(phtsinsitutp),
+    #Keeps data with a quality flag of 2, which is the best and most usable data
+    phtsinsitutpf == 2
+  ) %>%
+  mutate(
+    year = as.integer(year),          
+    measurement_date = as.Date(             #Standardize the date format into YYYY-MM-DD
+      paste(year, month, day, sep = "-"),
+      format = "%Y-%m-%d"
+    )
+  ) %>%
+  filter(!is.na(measurement_date)) %>%
+  #Selects necessary columns for the data analysis
+  select(                                    
+    any_of(c(
+      "expocode", "cruise", "station", "cast",
+      "measurement_date", "year", "month", "day",
+      "latitude", "longitude", "depth",
+      "temperature", "salinity", "tco2", "talk",
+      "phtsinsitutp", "phtsinsitutpf", "fco2", "region"
+    ))
+  )
+
+glimpse(ocean_surface)
+
+#Dimensions of newly filtered ocean_surface dataset
+dim(ocean_surface)
+```
+
+# Joining the datasets
+
+## Prepare the worldwide emissions table
+
+The emissions dataset contains rows for many countries and regions. To compare global emissions with worldwide ocean observations, the join uses only the `World` row for each year.
+
+```{r}
+world_emissions <- co2_raw %>%
+  #filter out rows where the entity is "World"
+  filter(Entity == "World") %>%
+  #select, convert and rename columns
+  #used transmute() to create new columns and drop other columns
+  transmute(
+    year = as.integer(Year), # converts year into a clean integer format
+    annual_co2_emissions = `Annual CO₂ emissions` # rename column
+  ) %>%
+  # sorts the year rows in ascending order
+  arrange(year)
+
+# Check that there is no more than one global emissions value per year
+duplicate_emissions_years <- world_emissions %>%
+  count(year) %>%
+  #filter to keep years that appear more than once
+  filter(n > 1)
+
+print(duplicate_emissions_years)
+```
+
+## Join by year
+
+The join key is `year`. There is one worldwide emissions record per year, but there can be many ocean samples in the same year.
+
+An `inner_join()` keeps only ocean observations whose year is also present in the worldwide emissions table. It does not average the individual ocean samples.
+
+```{r}
+#joined the datasets by year
+joined_data <- ocean_surface %>%
+  inner_join(world_emissions, by = "year")
+
+glimpse(joined_data)
+#checks dimensions of the dataset
+dim(joined_data)
+```
+
+## Check the join
+
+```{r}
+#use tibble to neatly display the joined dataset as a dataframe
+join_check <- tibble(
+  ocean_surface_rows_before_join = nrow(ocean_surface),
+  worldwide_emissions_years = nrow(world_emissions),
+  joined_rows = nrow(joined_data),
+  #count how many unique years are present in the joined dataset
+  joined_years = n_distinct(joined_data$year),
+  #count how many unique research cruises are present in the dataset
+  joined_cruises = n_distinct(joined_data$expocode)
+)
+
+print(join_check)
+```
+
+# Dataset documentation, limitations, and human rights
+
+## Codebooks and documentation
+
+The OWID annual emissions page describes the emissions indicator, units, time period, and original source. Its source-and-methods page explains that annual territorial CO2 emissions are sourced from the Global Carbon Project's Global Carbon Budget.
+
+The GLODAP product page provides download files and documentation. The scientific documentation for the exact GLODAP version explains how the global product is assembled, standardized, and quality controlled. The column names in the CSV are compact variable names, so the product documentation is important for interpreting them correctly.
+
+- [OWID annual CO₂ emissions data page](https://ourworldindata.org/grapher/annual-co2-emissions-per-country)
+- [OWID CO₂ dataset sources and methods](https://ourworldindata.org/co2-dataset-sources)
+- [GLODAP data products and documentation](https://glodap.info/)
+- [NOAA Ocean Carbon and Acidification Data System](https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system)
+
+## Important variables and their limitations
+
+The main emissions variable is `Annual CO₂ emissions`, measured in tons per year. It represents territorial emissions and excludes land-use change. It is a worldwide annual total when `Entity` is `World`.
+
+The main ocean variable is `phtsinsitutp`, the seawater pH on the total scale at the onsite temperature and pressure. Lower pH values indicate more acidic conditions. The dataset also contains `latitude`, `longitude`, `depth`, `temperature`, `salinity`, `tco2`, and `talk`, which provide context for interpreting pH.
+
+The two datasets do not measure the same thing. CO₂ emissions are a yearly global total, while GLODAP pH values are individual water-sample observations from particular places and depths. A year-based join connects each ocean sample to the worldwide emissions total for its collection year. It does not mean that the emissions occurred at the ocean sample's location.
+
+Annual emissions are also not the same as atmospheric CO₂ concentration. Ocean acidification is related to the ocean's uptake of atmospheric CO₂ over time. Therefore, this project treats annual emissions as an indicator to compare with pH observations, not as a direct measurement of the CO₂ absorbed by the ocean.
+
+## Bias, missing information, and human rights
+
+Both datasets have limitations that affect how their results should be interpreted. The emissions dataset reports territorial CO₂ emissions, so it assigns emissions to where goods are produced rather than where they are consumed. GLODAP observations come from research cruises, so some ocean regions, depths, and years are sampled more often than others. This uneven coverage can make the available pH observations unrepresentative of the entire global ocean. Some samples also lack pH values or have flags indicating different levels or types of data quality. Filtering to the selected quality flag improves consistency but reduces the number of usable observations.
+
+Our project reflects several human-rights principles, although some are less directly relevant. **Privacy** is not directly applicable because our datasets contain environmental measurements rather than personal information. **Accountability** and **professional responsibility** are reflected in checking our data, documenting our methods, and avoiding unsupported conclusions. **Safety and security** are partially reflected through preserving data integrity and preventing misleading interpretations. **Transparency and explainability** are reflected by identifying our data sources and explaining our cleaning processes. **Fairness and non-discrimination** are partially reflected because we acknowledge that uneven ocean sampling may underrepresent certain regions. **Human control of technology** is reflected because people interpret the results rather than relying entirely on automated analysis. Finally, **promotion of human values** is reflected by raising awareness of ocean acidification and its potential effects on marine ecosystems and coastal communities.
+
+# Data wrangling and exploration
+
+## 1. Create a decade category
+
+A decade category makes it easier to compare pH observations across broader time periods. The dataset still retains the original year and measurement date values.
+
+```{r}
+joined_data <- joined_data %>%
+  mutate(
+    #group years into decade using integer division
+    decade = paste0((year %/% 10) * 10, "s"),
+    # convert the CO2 emmisons into billions of tons for cleaner plots
+    co2_billion_tons = annual_co2_emissions / 1e9
+  )
+
+joined_data %>%
+  count(decade, sort = FALSE) %>%
+  print()
+```
+
+## 2. Create an annual summary dataframe
+
+GLODAP has many observations in a year, so for annual overviews, the summary calculates median pH of the available samples and records how many observations contribute to that value. Because cruises are not evenly distributed across the oceans, the median value calculated is only that of available samples.
+
+```{r}
+#annual summary dataset grouped by year
+annual_ocean_summary <- joined_data %>%
+  group_by(year) %>%
+  summarise(
+    median_surface_pH = median(phtsinsitutp, na.rm = TRUE),
+    mean_surface_pH = mean(phtsinsitutp, na.rm = TRUE),
+    number_of_pH_observations = n(),
+    annual_co2_emissions = first(annual_co2_emissions),
+    co2_billion_tons = first(co2_billion_tons),
+    .groups = "drop"
+  ) %>%
+  arrange(year)
+
+head(annual_ocean_summary, 10)
+```
+
+The summary table is appropriate for comparing pH summary with worldwide emmission values per year. Calculating a correlation between every single ocean sample would have lots of redundanct values and also have more bias towards years with mroe cruise samples.
+
+## 3. Graph worldwide CO2 emissions over time
+
+This graph displays annual worldwide CO2 emissions from the original emissions dataset. The unit is billions of tons per year.
+
+```{r}
+#map year and annual co2 emmisions
+ggplot(world_emissions, aes(x = year, y = annual_co2_emissions / 1e9)) +
+  #connect the points with a line
+  # draws the line from year to year to visualize the long term trajectory
+  geom_line() +
+  # add titles
+  labs(
+    title = "Worldwide annual CO2 emissions",
+    x = "Year",
+    y = "CO₂ emissions (billion tons)"
+  ) +
+  # gives the plot a neat look with white background and grid lines
+  theme_minimal()
+```
+
+## 4. Graph surface-ocean pH observations over time
+
+This graph displays the annual median of the available surface pH observations. The number of samples varies by year, so the graph needs to be interpreted alongside the observation counts.
+
+```{r}
+ggplot(annual_ocean_summary, aes(x = year, y = median_surface_pH)) +
+  # creates the scatter plot points, scales the size of the dots based on many pH
+  # samples were taken that year
+  # alpha = 0.75 makes the dots slightly transparent to make overlapping ones visible
+  geom_point(aes(size = number_of_pH_observations), alpha = 0.75) +
+  #connect the points with a line
+  # draws the line from year to year to visualize the long term trajectory
+  geom_line() +
+  # add titles
+  labs(
+    title = "Median measured surface-ocean pH by year",
+    subtitle = "Based on available GLODAP observations at depths of 10 meters or less",
+    x = "Year",
+    y = "Annual median in-situ seawater pH",
+    size = "Number of samples"
+  ) +
+  # gives the plot a neat look with white background and grid lines
+  theme_minimal()
+```
+
+# Group information
+
+## Project and lab information
+
+- **Main topic:** Worldwide CO2 emissions and ocean acidification
+- **Lab section:** Section AA
+- **Teaching assistant:** Aaruksha Dahiya
+
+## Group members
+
+| Ahana Samaddar | University of Washington, Information School | asamad2@uw.edu | I am interested in how CO2 emissions affect oceans and how that snowballs into affecting humans and wildlife. | Informatics undergraduate student at the University of Washington pursuing a career in cybersecurity or bioinformatics. |
+| Aditi Kesarwani | University of Washington | akesar@uw.edu | I am interested in Climate change and want to work towards reducing the impact of greenhouse gasses on our environment | Informatics undergraduate student at the University of Washington pursuing a career in software engineering and data science. |
+| Sirisha Pyakurel | University of Washington, Information School | sirishap@uw.edu | I am interested in the effect of excess CO2 emissions in oceanic ecosystems and acidification. | Informatics undergraduate student at the University of Washington pursuing a career in data science. |
+
+## Coding notes
+
+We mostly used libraries and functions that we learned in class and refrenced the slideshows, lecture recordings and past homework assignments. There were some functions that we used in our code that we refrenced from online sources.
+
+1. dim(): This function retrieves or sets the dimensions of the data frame. https://rdrr.io/r/base/dim.html
+
+2. pivot_longer(): This function reshapes the data frame to a long format from a wide format.
+https://tidyr.tidyverse.org/reference/pivot_longer.html
+
+3. transmute(): creates a new column in a data frame and deletes existing that aren't stated.
+https://dplyr.tidyverse.org/reference/mutate.html
+
+4. tail(): returns the last columns of a data frame
+https://rdrr.io/r/utils/head.html
+
+5. tibble(): returns a modern and streamlined data frame
+https://tibble.tidyverse.org/reference/tibble.html
+
+6. minimal_theme(): created clean graphs with a white background and grid lines
+https://ggplot2.tidyverse.org/reference/ggtheme.html

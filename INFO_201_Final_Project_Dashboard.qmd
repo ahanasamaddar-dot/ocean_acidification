@@ -1,0 +1,460 @@
+---
+title: "Global CO₂ Emissions and Ocean Acidification"
+subtitle: "Comparing worldwide carbon dioxide emissions with ocean pH observations"
+author: "Ahana Samaddar, Sirisha Pyakurel, Aditi Kesarwani"
+date: today
+format:
+  dashboard:
+    theme: cyborg
+    orientation: rows
+    scrolling: true
+    embed-resources: true
+    code-fold: false
+    code-tools: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(scales)
+
+co2_file <- "annual-co2-emissions-per-country.csv"
+glodap_file <- "GLODAPv3_Merged_Master_File.csv"
+
+if (!file.exists(co2_file)) {
+  stop("Cannot find annual-co2-emissions-per-country.csv. Put it in the same folder as this .qmd file.")
+}
+if (!file.exists(glodap_file)) {
+  stop("Cannot find GLODAPv3_Merged_Master_File.csv. Put it in the same folder as this .qmd file.")
+}
+
+co2_raw <- read_csv(co2_file, show_col_types = FALSE)
+
+world_emissions <- co2_raw %>%
+  filter(Entity == "World") %>%
+  transmute(
+    year = as.integer(Year),
+    annual_co2_emissions = `Annual CO₂ emissions`,
+    co2_billion_tons = annual_co2_emissions / 1e9
+  ) %>%
+  arrange(year)
+
+glodap_columns <- c(
+  "expocode", "cruise", "station", "cast",
+  "year", "month", "day", "latitude", "longitude", "depth",
+  "temperature", "salinity", "tco2", "talk",
+  "phtsinsitutp", "phtsinsitutpf", "fco2", "region"
+)
+
+glodap_raw <- read_csv(
+  glodap_file,
+  na = c("", "NA"),
+  col_select = any_of(glodap_columns),
+  show_col_types = FALSE
+) %>%
+  mutate(
+    across(where(is.numeric), ~ na_if(.x, -9999))
+  )
+
+# Surface is defined here as 0–10 m. Confirm flag 2 against the
+# documentation for the exact GLODAP release used by your group.
+ocean_surface <- glodap_raw %>%
+  filter(
+    !is.na(year), !is.na(month), !is.na(day),
+    !is.na(depth), depth >= 0, depth <= 10,
+    !is.na(phtsinsitutp),
+    phtsinsitutpf == 2
+  ) %>%
+  mutate(
+    year = as.integer(year),
+    measurement_date = as.Date(
+      paste(year, month, day, sep = "-"),
+      format = "%Y-%m-%d"
+    ),
+    decade = paste0((year %/% 10) * 10, "s")
+  ) %>%
+  filter(!is.na(measurement_date))
+
+joined_data <- ocean_surface %>%
+  inner_join(world_emissions, by = "year") %>%
+  mutate(decade = factor(decade, levels = sort(unique(decade))))
+
+annual_ocean_summary <- joined_data %>%
+  group_by(year) %>%
+  summarise(
+    median_surface_pH = median(phtsinsitutp, na.rm = TRUE),
+    mean_surface_pH = mean(phtsinsitutp, na.rm = TRUE),
+    number_of_pH_observations = n(),
+    annual_co2_emissions = first(annual_co2_emissions),
+    co2_billion_tons = first(co2_billion_tons),
+    .groups = "drop"
+  ) %>%
+  arrange(year) %>%
+  mutate(
+    sample_coverage = case_when(
+      number_of_pH_observations < median(number_of_pH_observations) ~ "Below-median sample count",
+      TRUE ~ "At- or above-median sample count"
+    )
+  )
+
+# Summary statistic used in Question 3. This is descriptive association,
+# not evidence that annual emissions directly caused a sample's pH.
+co2_ph_correlation <- cor(
+  annual_ocean_summary$co2_billion_tons,
+  annual_ocean_summary$median_surface_pH,
+  use = "complete.obs"
+)
+
+join_check <- tibble(
+  surface_samples_before_join = nrow(ocean_surface),
+  samples_after_year_join = nrow(joined_data),
+  years_in_joined_data = n_distinct(joined_data$year),
+  cruises_in_joined_data = n_distinct(joined_data$expocode)
+)
+
+dataset_overview <- tibble(
+  measure = c(
+    "Worldwide emissions years",
+    "Surface-ocean samples after filters",
+    "Years represented in joined data",
+    "Research cruises represented"
+  ),
+  value = c(
+    n_distinct(world_emissions$year),
+    nrow(ocean_surface),
+    n_distinct(joined_data$year),
+    n_distinct(joined_data$expocode)
+  )
+)
+
+ph_by_decade <- joined_data %>%
+  group_by(decade) %>%
+  summarise(
+    median_pH = median(phtsinsitutp, na.rm = TRUE),
+    sample_count = n(),
+    .groups = "drop"
+  ) %>%
+  arrange(decade)
+
+latest_year <- max(world_emissions$year, na.rm = TRUE)
+earliest_year <- min(world_emissions$year, na.rm = TRUE)
+latest_emissions <- world_emissions %>%
+  filter(year == latest_year) %>%
+  pull(co2_billion_tons)
+```
+
+# Overview
+
+## Row {height=35%}
+
+#### Why connect emissions and ocean chemistry?
+
+Carbon dioxide released by human activities does not remain only in the atmosphere. The ocean absorbs a substantial share of anthropogenic carbon dioxide, changing seawater chemistry and lowering pH. This process, known as ocean acidification, can affect organisms that build shells or skeletons from calcium carbonate and can alter marine food webs. The [NOAA Ocean Acidification Program](https://oceanacidification.noaa.gov/what-is-ocean-acidification/) provides background on the chemistry and ecological importance of this process.
+
+This project explores three big-picture questions:
+
+1. **How have worldwide annual CO₂ emissions changed over time?**
+2. **How have measured surface-ocean pH values changed across the years represented in GLODAP?**
+3. **Do years with higher worldwide CO₂ emissions also show lower median surface-ocean pH in the available observations?**
+
+We combine two public datasets. The first is [Our World in Data's annual CO₂ emissions dataset](https://ourworldindata.org/grapher/annual-co2-emissions-per-country), which reports annual territorial emissions for countries and global aggregates. The second is the [GLODAP merged oceanographic dataset](https://glodap.info/), which compiles quality-controlled measurements from research cruises around the world. We join the datasets by year, attaching the global emissions total for a given year to each eligible ocean sample collected in that year.
+
+This comparison is interesting because it places a global human activity indicator beside measurements of ocean chemistry. However, the measures are not interchangeable: annual emissions are not atmospheric CO₂ concentration, and neither is a direct measurement of how much carbon a particular water sample absorbed. The analysis therefore looks for broad patterns and associations, not proof of direct causation.
+
+The datasets contain environmental rather than personal information, so individual privacy is not a central concern. More important ethical limitations include uneven cruise coverage, missing measurements, changes in sampling effort over time, and the risk of presenting a global relationship as if it described every ocean region. Our summaries describe the available samples, not a perfectly balanced survey of the entire ocean.
+
+#### A visual introduction
+
+![Ocean surface and atmosphere, illustrating the connection between the carbon cycle and marine environments](https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=85)
+
+## Row {height=25%}
+
+#### At a glance
+
+The dashboard uses worldwide emissions totals and GLODAP surface samples collected at depths of 0–10 meters. The table below is generated from the files during rendering, so it also documents the actual coverage of the data used in the analysis.
+
+```{r}
+dataset_overview %>%
+  knitr::kable(col.names = c("Measure", "Count"), align = c("l", "r"))
+```
+
+#### What the join means
+
+Each ocean sample is matched to the worldwide emissions total for its collection year. A year can contain many ocean samples but only one global emissions value. The join does not claim that the emissions were released at the sample's location or that the sample directly measures ocean uptake of that year's emissions.
+
+# Data Context
+
+## Row {.flow}
+
+#### Dataset 1: Annual CO₂ emissions
+
+The [Our World in Data grapher page](https://ourworldindata.org/grapher/annual-co2-emissions-per-country) provides the public dataset and its downloadable data. OWID presents the indicator using data from the [Global Carbon Project's Global Carbon Budget](https://globalcarbonbudget.org/). The dataset records annual territorial CO₂ emissions for countries and aggregate entities, including the world total. Each observation corresponds to an entity and a year, with emissions measured in tonnes of CO₂ per year. The world series is useful because it provides a consistent global indicator across time, but it does not describe the emissions associated with individual ocean locations and does not include every greenhouse gas.
+
+#### Dataset 2: GLODAP oceanographic observations
+
+The [GLODAP data-products page](https://glodap.info/) and [NOAA Ocean Carbon and Acidification Data System](https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system) provide public access to the merged product and its documentation. GLODAP is assembled by an international research community from oceanographic research cruises. Each row in the merged file represents a recorded oceanographic sample associated with cruise and sampling identifiers, a date, geographic coordinates, and a depth; measurements can include pH, temperature, salinity, dissolved inorganic carbon, and alkalinity. The number of eligible observations used in this dashboard is calculated from the supplied CSV at render time, after restricting samples to 0–10 meters, non-missing in-situ pH, and the selected quality flag. These ship-based samples provide valuable direct measurements across many ocean locations, but they are not evenly distributed across all regions, depths, or years, so they cannot be treated as a perfectly representative random sample of the global ocean.
+
+## Row {.flow}
+
+#### Variables and interpretation
+
+The main emissions variable is annual territorial CO₂ emissions for the `World` entity, converted to billions of tonnes for easier reading. The main ocean variable is `phtsinsitutp`, the in-situ seawater pH measurement. Lower pH indicates more acidic water, but pH is logarithmic, so a small numerical change can represent a meaningful change in acidity.
+
+The analysis defines “surface” as a sample depth between 0 and 10 meters, inclusive. This is an explicit project choice rather than a universal definition of the ocean surface. The code also keeps observations with `phtsinsitutpf == 2`; before submitting, confirm in the documentation for your exact GLODAP release that flag 2 is the appropriate accepted-quality category for this variable.
+
+#### Missing values, quality, and limitations
+
+The GLODAP file can use `-9999` as a missing-value sentinel. The import step converts that code to `NA` so it is not accidentally treated as a real pH, depth, or other numeric measurement. Missing pH values are not imputed because inventing a chemical measurement would be misleading; instead, records without usable pH are excluded from pH summaries, and the resulting sample counts are shown alongside the analysis. Filtering for a particular quality flag improves consistency but also reduces the sample size.
+
+The emissions series is territorial, meaning emissions are assigned to where they are produced rather than where products are consumed. GLODAP coverage is shaped by where and when research cruises took place. As a result, the annual median pH may overrepresent frequently sampled locations or periods. Finally, annual global emissions are only a broad contextual indicator: atmospheric CO₂ concentration, ocean circulation, temperature, alkalinity, and local processes also influence seawater pH.
+
+#### Join validation
+
+```{r}
+join_check %>%
+  knitr::kable(col.names = c("Join check", "Value"))
+```
+
+The join preserves individual ocean samples while attaching the corresponding yearly global emissions value. The number of joined samples can therefore be much larger than the number of emissions years.
+
+# Question 1: How have global emissions changed?
+
+## Row {.flow}
+
+#### Worldwide annual CO₂ emissions
+
+The line graph shows the global emissions series from Our World in Data. A line is appropriate because the question concerns change over time, and the annual values make it possible to see both the long-term direction and shorter periods of change.
+
+```{r}
+ggplot(world_emissions, aes(x = year, y = co2_billion_tons)) +
+  geom_line(linewidth = 0.8, color = "#F4A261") +
+  geom_point(size = 1.3, color = "#E76F51") +
+  scale_y_continuous(labels = label_number(suffix = "B")) +
+  labs(
+    title = "Worldwide annual CO₂ emissions",
+    x = "Year",
+    y = "CO₂ emissions (billion tonnes)"
+  ) +
+  theme_minimal()
+```
+
+#### Latest recorded year
+
+```{r}
+tibble(
+  latest_year = latest_year,
+  worldwide_emissions_billion_tonnes = round(latest_emissions, 2)
+) %>%
+  knitr::kable(
+    col.names = c("Latest year in file", "Emissions (billion tonnes)"),
+    digits = 2
+  )
+```
+
+The line summarizes the worldwide total, not the contribution of individual countries. A rise in the global total indicates that worldwide territorial emissions increased, but this graph alone cannot identify which countries or economic activities explain the change.
+
+## Row {.flow}
+
+#### How the series is prepared
+
+The source file contains countries and aggregate entities. We filter to `Entity == "World"` so that each year has one global total, use `transmute()` to retain only the year and emissions measure needed for this question, and arrange the records chronologically. Converting tonnes to billions of tonnes changes the display scale, not the underlying data.
+
+```{r}
+world_emissions %>%
+  summarise(
+    first_year = min(year, na.rm = TRUE),
+    last_year = max(year, na.rm = TRUE),
+    number_of_years = n(),
+    missing_emissions = sum(is.na(annual_co2_emissions))
+  ) %>%
+  knitr::kable()
+```
+
+# Question 2: What do the ocean pH observations show?
+
+## Row {.flow}
+
+#### Surface-ocean pH distribution by decade
+
+The boxplot compares the distribution of measured surface pH values across decades. Unlike a graph of annual medians alone, a boxplot shows the spread of individual samples and makes unusually high or low observations easier to notice. Each decade includes only the cruise samples available in GLODAP after the depth, pH, and quality-flag filters.
+
+```{r}
+ggplot(joined_data, aes(x = decade, y = phtsinsitutp, fill = decade)) +
+  geom_boxplot(outlier.alpha = 0.25, show.legend = FALSE) +
+  labs(
+    title = "Distribution of measured surface-ocean pH",
+    x = "Sample collection decade",
+    y = "In-situ seawater pH"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+#### Annual median pH and sampling effort
+
+The points below represent annual medians. Point size communicates the number of eligible samples in each year, reminding readers that some annual estimates are based on far more cruise observations than others.
+
+```{r}
+ggplot(
+  annual_ocean_summary,
+  aes(x = year, y = median_surface_pH, size = number_of_pH_observations)
+) +
+  geom_line(color = "grey55", linewidth = 0.6) +
+  geom_point(aes(color = sample_coverage), alpha = 0.85) +
+  scale_color_manual(
+    values = c(
+      "Below-median sample count" = "#E9C46A",
+      "At- or above-median sample count" = "#2A9D8F"
+    )
+  ) +
+  labs(
+    title = "Annual median pH in available surface samples",
+    x = "Year",
+    y = "Annual median in-situ pH",
+    size = "Number of samples",
+    color = "Annual sample coverage"
+  ) +
+  theme_minimal()
+```
+
+## Row {.flow}
+
+#### What the sample counts tell us
+
+The number of observations is important context, not just a technical detail. A year with many samples may still be geographically concentrated, while a year with few samples may reflect limited cruise activity rather than a real change in ocean chemistry. The annual medians should therefore be interpreted as summaries of available measurements, not equally weighted global-ocean estimates.
+
+```{r}
+annual_ocean_summary %>%
+  summarise(
+    years_with_pH_data = n(),
+    fewest_samples_in_a_year = min(number_of_pH_observations),
+    most_samples_in_a_year = max(number_of_pH_observations),
+    median_samples_per_year = median(number_of_pH_observations)
+  ) %>%
+  knitr::kable()
+```
+
+The boxplot and annual summary answer related but different questions: the boxplot emphasizes variation among samples within broad time periods, while the annual plot emphasizes the sequence of yearly medians. If the distributions overlap substantially, that is a reminder that changes in a median do not mean every sampled location changed in the same way.
+
+# Question 3: Are emissions and surface pH associated?
+
+## Row {.flow}
+
+#### Annual emissions compared with annual median pH
+
+To compare the two datasets without allowing years with many cruises to dominate the analysis, we first summarize ocean observations to one median pH value per year. We then compare that annual median with the one worldwide emissions value for the same year. The scatterplot shows the direction and spread of the association; the fitted line is a descriptive guide, not a causal model.
+
+```{r}
+ggplot(
+  annual_ocean_summary,
+  aes(x = co2_billion_tons, y = median_surface_pH)
+) +
+  geom_point(aes(color = sample_coverage), size = 3, alpha = 0.85) +
+  geom_smooth(method = "lm", se = TRUE, color = "white", linewidth = 0.8) +
+  scale_color_manual(
+    values = c(
+      "Below-median sample count" = "#E9C46A",
+      "At- or above-median sample count" = "#2A9D8F"
+    )
+  ) +
+  labs(
+    title = "Global emissions and annual median surface pH",
+    x = "Worldwide annual CO₂ emissions (billion tonnes)",
+    y = "Annual median in-situ seawater pH",
+    color = "Annual sample coverage"
+  ) +
+  theme_minimal()
+```
+
+#### Correlation across annual summaries
+
+```{r}
+tibble(
+  pearson_correlation = co2_ph_correlation,
+  years_compared = nrow(annual_ocean_summary)
+) %>%
+  knitr::kable(digits = 3)
+```
+
+The Pearson correlation coefficient describes the direction and strength of a linear relationship between the annual emissions totals and annual median pH values. A negative value means that higher emissions tend to occur in years with lower observed median pH in this paired annual dataset; a value near zero means the linear association is weak. Correlation does not establish that annual emissions caused the pH pattern, especially because the ocean responds to accumulated atmospheric CO₂ and many other physical and chemical processes.
+
+## Row {.flow}
+
+#### Why summarize before comparing?
+
+GLODAP contains many samples in some years and fewer in others. If every sample were treated as an independent emissions comparison, years with more cruises would be repeated many times and could dominate the relationship. `summarise()` reduces the ocean data to one annual median and one sample count per year, making each year contribute one point to the scatterplot.
+
+The project also uses a conditional transformation with `case_when()` to label years as having below-median or at- or above-median sample counts. This does not change the pH measurements; it makes sampling effort visible in the plot so that readers can judge the context of each annual summary.
+
+# Conclusion
+
+## Row {.flow}
+
+#### Summary of findings
+
+This dashboard examines global annual CO₂ emissions alongside available GLODAP surface-ocean pH measurements. The emissions time series answers the first big-picture question by showing how the worldwide annual total changes across the years in the source file. The pH distribution and annual-median plots address the second question by showing how the available surface observations vary across decades and years, while also making differences in sample counts visible.
+
+The emissions-versus-pH scatterplot and Pearson correlation address the third question. They describe whether years with higher global emissions also tend to have lower annual median pH in this joined dataset. The relationship should be interpreted cautiously: annual emissions are not the same as atmospheric CO₂ concentration or cumulative emissions, and the ocean's chemistry responds to multiple interacting processes. The year-based join is useful for comparison, but it does not connect a particular ocean sample to emissions from its own location.
+
+## Row {.flow}
+
+#### Interpretation and next steps
+
+The analysis may overrepresent ocean areas and periods where research cruises were more frequent. It may underrepresent regions with limited sampling, and the annual median is not a spatially weighted estimate of the global surface ocean. Filtering to a single quality flag and to the upper 10 meters also improves consistency while narrowing the population of observations represented.
+
+A stronger next step would be to compare pH trends within ocean regions, account for latitude and longitude, and examine whether the pattern remains when years with very low sample counts are treated separately. It would also be useful to compare pH with atmospheric CO₂ concentration or cumulative emissions, which are more directly connected to the ocean carbon system than a single year's emissions total. These additions would help distinguish a broad global association from regional differences and sampling effects.
+
+# Group Information
+
+## Row {.flow}
+
+#### Project team
+
+Our group is interested in understanding how human carbon emissions relate to changes in ocean chemistry and why those changes matter for marine ecosystems and people. We combined an annual global emissions series with oceanographic measurements to explore the relationship while documenting the limits of the available observations.
+
+## Row {.flow}
+
+#### Ahana Samaddar
+
+University of Washington, Information School  
+[asamad2@uw.edu](mailto:asamad2@uw.edu)
+
+Ahana is interested in how CO₂ emissions affect oceans and how those effects can extend to humans and wildlife. She is an Informatics undergraduate interested in exploring careers in cybersecurity and bioinformatics.
+
+## Row {.flow}
+
+#### Aditi Kesarwani
+
+University of Washington  
+[akesar@uw.edu](mailto:akesar@uw.edu)
+
+Aditi is interested in climate change and reducing the environmental impacts of greenhouse gas emissions. She is an Informatics undergraduate interested in software engineering and data science.
+
+## Row {.flow}
+
+#### Sirisha Pyakurel
+
+University of Washington, Information School  
+[sirishap@uw.edu](mailto:sirishap@uw.edu)
+
+Sirisha is interested in the effects of excess CO₂ emissions on ocean ecosystems and acidification. She is an Informatics undergraduate interested in data science.
+
+## Row {.flow}
+
+#### Tools beyond the core class workflow
+
+Most of the data preparation uses `filter()`, `mutate()`, `transmute()`, `arrange()`, `summarise()`, `group_by()`, `inner_join()`, and `distinct()` from the tidyverse workflow practiced in class. The project also uses the following functions or features that may be less familiar:
+
+- `across()` applies the same transformation to multiple selected columns. It is useful here because the `-9999` missing-value sentinel may appear in several numeric GLODAP variables; changing each column individually would be repetitive. We learned the pattern from the [dplyr documentation](https://dplyr.tidyverse.org/reference/across.html).
+- `na_if()` converts a specified sentinel value to a true missing value (`NA`). This prevents `-9999` from being interpreted as a real measurement; we used the [dplyr reference](https://dplyr.tidyverse.org/reference/na_if.html).
+- `case_when()` creates a category from a condition, allowing sample coverage to be communicated with color. We used the [dplyr documentation](https://dplyr.tidyverse.org/reference/case_when.html).
+- `cor()` calculates the Pearson correlation coefficient, a summary statistic for the direction and strength of a linear relationship. A simple visual comparison cannot provide this single numerical summary; we consulted the [R documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html).
+- `label_number()` formats large axis values so they are easier to read. We used the [scales package documentation](https://scales.r-lib.org/reference/label_number.html).
+- `knitr::kable()` formats summary tables for display in the rendered report. We used the [knitr documentation](https://yihui.org/knitr/).
+- Quarto dashboard pages and card layout organize the report into navigable sections while keeping the analysis code visible. We followed the [Quarto dashboards guide](https://quarto.org/docs/dashboards/).

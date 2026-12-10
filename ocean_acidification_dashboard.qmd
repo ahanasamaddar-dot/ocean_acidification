@@ -1,0 +1,822 @@
+---
+title: "Global CO2 Emissions and Ocean Acidification"
+subtitle: "Exploring changes in surface-ocean pH"
+author: Ahana Samaddar, Aditi Kesarwani, & Sirisha Pyakurel
+format:
+  dashboard:
+    theme: cosmo
+    orientation: rows
+    scrolling: true
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(lubridate)
+library(scales)
+library(patchwork)
+library(plotly)
+
+# File locations
+project_folder <- "/Users/ahanasamaddar/Desktop/UW/Year 1/Quarter 1/INFO 201 A/Project"
+
+emissions_file <- file.path(
+  project_folder,
+  "annual-co2-emissions-per-country.csv"
+)
+
+ocean_file <- file.path(
+  project_folder,
+  "GLODAPv3_Merged_Master_File.csv"
+)
+
+# Import datasets
+emissions_raw <- read_csv(
+  emissions_file,
+  show_col_types = FALSE
+)
+
+ocean_raw <- read_csv(
+  ocean_file,
+  show_col_types = FALSE
+)
+
+# Prepare global CO2 emissions
+co2_column <- names(emissions_raw)[
+  grepl("^Annual CO", names(emissions_raw), ignore.case = TRUE)
+][1]
+
+annual_co2 <- emissions_raw |>
+  filter(Entity == "World") |>
+  select(
+    year = Year,
+    co2_emissions = all_of(co2_column)
+  ) |>
+  mutate(year = as.integer(year)) |>
+  filter(
+    !is.na(year),
+    !is.na(co2_emissions)
+  ) |>
+  arrange(year)
+
+# Replace missing-value codes in ocean dataset
+ocean <- ocean_raw |>
+  mutate(
+    across(
+      where(is.numeric),
+      ~ na_if(.x, -9999)
+    )
+  )
+
+# Prepare surface-ocean measurements
+ocean_surface <- ocean |>
+  filter(
+    depth >= 0,
+    depth <= 10,
+    !is.na(year),
+    !is.na(phtsinsitutp),
+    phtsinsitutpf == 2
+  ) |>
+  mutate(
+    year = as.integer(year),
+    pH = phtsinsitutp
+  ) |>
+  filter(
+    !is.na(year),
+    !is.na(pH)
+  )
+
+# Calculate annual median surface-ocean pH
+annual_ph <- ocean_surface |>
+  group_by(year) |>
+  summarize(
+    median_pH = median(pH, na.rm = TRUE),
+    number_of_measurements = n(),
+    .groups = "drop"
+  ) |>
+  arrange(year)
+
+world_emissions <- annual_co2
+
+# Combine the datasets
+merged_annual <- annual_co2 |>
+  inner_join(annual_ph, by = "year") |>
+  arrange(year)
+
+joined_data <- ocean_surface %>%
+  inner_join(world_emissions, by = "year") %>%
+  mutate(
+    decade = paste0(floor(year / 10) * 10, "s"),
+    decade = factor(decade, levels = sort(unique(decade)))
+  )
+
+annual_ocean_summary <- joined_data %>%
+  group_by(year) %>%
+  summarize(
+    median_surface_pH = median(phtsinsitutp, na.rm = TRUE),
+    mean_surface_pH = mean(phtsinsitutp, na.rm = TRUE),
+    number_of_pH_observations = n(),
+    annual_co2_emissions = first(co2_emissions),
+    .groups = "drop"
+  ) %>%
+  arrange(year) %>%
+  mutate(
+    sample_coverage = case_when(
+      number_of_pH_observations < median(number_of_pH_observations) ~ "Below-median sample count",
+      TRUE ~ "At- or above-median sample count"
+    )
+  )
+```
+
+<img src="https://www.climate.gov/sites/default/files/2024-10/greenhouse-gas-ocean-acidification-coral-reef.jpg"/>
+
+# Introduction
+
+Our project examines how rising global carbon dioxide emissions have affected ocean acidification over time. It is clear carbon dioxide emissions have increased over the past few decades, and as they have risen, ocean pH levels have decreased. According to the National Oceanic and Atmospheric Administration (NOAA), annual fossil fuel emissions surged from an average of 11 billion tons of carbon dioxide per year in the 1960s to 35 billion tons per year by the 2010s, with the ocean absorbing roughly 30% of carbon dioxide emissions. Tracking ocean acidification helps researchers and policymakers understand how rising carbon dioxide levels are changing seawater chemistry. This knowledge can help them anticipate risks to marine ecosystems, assess the ocean’s continuing capacity to absorb carbon, and develop effective climate policies.
+
+This analysis draws upon two primary datasets: ocean_raw, available via (https://glodap.info/ ), and emissions_raw, sourced from (https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system ). The ocean_raw dataset includes a collection of seawater pH samples. These samples have been collected around the world and span from \[timeline\]. It includes the ocean depth of each sample, pH, latitude and longitude, quality of the sample and more. The emissions_raw data set includes the annual carbon dioxide emissions from \[number of countries\] different countries ranging from \[timeline\]. This data will allow us to compare carbon dioxide emission rates with ocean pH, analyze the statistical significance of their correlation, and better understand the urgency of addressing ocean acidification.
+
+Finally, several methodological limitations and ethical considerations must be accounted for when interpreting these results. The data on global carbon emissions is categorized by nation, while ocean sample data includes the specific longitude and latitude of the collected samples. Therefore, there are gaps in temporal coverage, often over representing accessible coastal waters while under sampling remote or deep-ocean regions. Ethically, relying solely on global averages can mask disproportionate impacts on vulnerable coastal communities and fisheries, so these findings must be interpreted as broad observational trends.
+
+## Understanding Ocean Acidification
+
+**Data Context:** To investigate our three research questions, we integrated data from two primary public oceanographic datasets.
+
+Dataset 1: Global Ocean Data Analysis Project Version 3 (GLODAPv3)
+
+Dataset Information and Availability: GLODAPv3 is publicly available and downloadable at this website: https://glodap.info/index.php/merged-and-adjusted-data-product-v3/.
+
+Creators and Organizations:
+
+The dataset is a global effort developed by hundreds of oceanographers and includes lead authors such as Nico Lange, Siv K. Lauvset, Brendan R. Carter and Matthew P. Humphreys. Institutions such as the European Union’s Horizon Europe project OceanICU, U.S. NOAA, and the International Ocean Carbon Coordination Project (IOCCP) have all funded and supported this project.
+
+Sample Description: This dataset consists of measurements sampled from water columns across oceans around the globe. In total, the GLODAPv3 database comprises millions of physical and chemical measurements compiled from 1,181 research cruises. These recordings range from 1972-2023 across the Arctic, Atlantic, Indian and Pacific oceans. The massive geographic scale and rigorous cross cruise control allows researchers to study global carbon dynamics and acidification consistently. However, a key limitation is that the spatial and temporal coverage remains uneven due to its reliance on historical cruise schedules and accessible transit routes.
+
+Dataset 2: Ocean Carbon and Acidification Data System (OCADS)
+
+Dataset Information and Availability:
+
+OCADS is publicly available and downloadable at this website: https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system
+
+Creators and Organizations: The dataset is hosted and managed by the National Centers for Environmental Information (NCEI) under the National Oceanic and Atmospheric Administration (NOAA) and works with NOAA Ocean Acidification Program (OAP), the Global Ocean Monitoring and Observing Program (GOMO), and international data partners worldwide.
+
+Sample Description: The dataset includes chemical, physical and biological observations gathered from research vessels, and laboratory experiments across global marine ecosystems. OCADS aggregates collections of discrete bottle samples, underway sensors and autonomous time series measurements across decades of oceanographic research. Records capture regional and global “carbonate chemistry variables” collected across many decades from the ocean globally. These 1,498,120 recordings span from the 1970s to the present across global coastal and open-ocean waters. A primary benefit of this sample is its rigorous federal quality control and adherence to Essential Ocean Variables (EOVs), ensuring high quality data. However, a potential limitation is that coverage of the data can vary between heavily monitored transit areas and remote regions.
+
+## Our Research Questions
+
+**Our Research Questions:** This project investigates the relationship between global carbon dioxide emissions and changes in surface-ocean pH. We combine annual emissions data with oceanographic measurements to explore how these two environmental indicators relate to one another over time.
+
+Our analysis focuses on three questions:
+
+- **Does the rate of change in global CO2 emissions correspond with the rate of change in surface-ocean pH?**
+- **Is there a statistically significant difference in average seawater pH and its rate of decline between the Northern Hemisphere and the Southern Hemisphere?**
+- **Do different ocean regions experience different rates of acidification in relation to changes in global CO2 emissions?**
+
+Together, these questions examine the relationship from different perspectives: changes over time, differences between hemispheres, and patterns across ocean regions. Understanding these relationships is important because ocean acidification is a global environmental issue, but its effects and observed patterns may vary across different parts of the ocean.
+
+## Our Data
+
+**Our Data:** We use two publicly available datasets to investigate these questions.
+
+The first dataset is [Annual CO2 Emissions from Our World in Data](https://ourworldindata.org/grapher/annual-co2-emissions-per-country). The original emissions estimates come primarily from the [Global Carbon Project](https://globalcarbonbudget.org/). The dataset provides annual estimates of carbon dioxide emissions for individual countries and the world. For this project, we use the global annual emissions measurements to examine changes in worldwide CO2 output over time.
+
+The second dataset is the [Global Ocean Data Analysis Project version 3 (GLODAPv3)](https://glodap.info/index.php/merged-and-adjusted-data-product-v3/). This dataset combines oceanographic measurements collected during research cruises around the world. We use measurements of surface-ocean pH from the upper 10 meters of the ocean to investigate changes in ocean acidity. The dataset also includes information such as sampling year, geographic coordinates, depth, and other oceanographic variables, allowing us to examine differences across ocean regions.
+
+## Why This Matters
+
+**Why This Matters:** By combining global emissions estimates with ocean measurements, this project explores how human-produced carbon dioxide emissions relate to changes in ocean chemistry. The results can help illustrate the connection between human activities and environmental changes in marine ecosystems.
+
+However, both datasets have limitations. Global emissions estimates do not directly measure how much CO2 enters the ocean, and ocean measurements are collected from different locations and research cruises rather than from the same locations every year. Differences in sampling coverage, along with other environmental factors that influence ocean pH, mean that our analysis can identify associations but cannot establish that global emissions alone caused the observed changes.
+
+# Research Question 1
+
+```{r}
+#| label: calculate-annual-changes
+#| include: false
+
+# Calculate year-to-year changes in CO2 emissions and ocean pH
+rate_of_change <- merged_annual |>
+  arrange(year) |>
+  mutate(
+    previous_year = lag(year),
+    co2_change = (
+      (co2_emissions - lag(co2_emissions)) /
+        lag(co2_emissions)
+    ) * 100,
+    ph_change = median_pH - lag(median_pH)
+  ) |>
+  filter(
+    year - previous_year == 1,
+    !is.na(co2_change),
+    !is.na(ph_change)
+  )
+
+# Calculate the Pearson correlation
+correlation <- cor(
+  rate_of_change$co2_change,
+  rate_of_change$ph_change,
+  method = "pearson"
+)
+
+# Fit a linear regression model
+model <- lm(
+  ph_change ~ co2_change,
+  data = rate_of_change
+)
+
+model_r_squared <- summary(model)$r.squared
+
+# Count the number of consecutive-year comparisons
+number_of_comparisons <- nrow(rate_of_change)
+
+# Reshape the data for the second visualization
+changes_over_time <- rate_of_change |>
+  select(year, co2_change, ph_change) |>
+  pivot_longer(
+    cols = c(co2_change, ph_change),
+    names_to = "measurement",
+    values_to = "annual_change"
+  ) |>
+  mutate(
+    measurement = recode(
+      measurement,
+      co2_change = "Global CO2 Emissions",
+      ph_change = "Surface-Ocean pH"
+    )
+  )
+```
+
+## Research Question 1
+
+**Does the rate of change in global CO2 emissions correspond with the rate of change in surface-ocean pH?**
+
+This question explores whether years with larger increases in global CO2 emissions are associated with decreases in surface-ocean pH. Rather than comparing the overall values of emissions and pH, this analysis focuses on how both measurements change from one year to the next. This allows us to investigate whether annual changes in global emissions correspond with annual changes in ocean acidity.
+
+## Background and Motivation
+
+Carbon dioxide emissions contribute to ocean acidification when atmospheric CO2 dissolves into seawater and reacts with water to form carbonic acid. This process lowers the pH of seawater, making it more acidic.
+
+Ocean acidification is an important environmental concern because changes in ocean chemistry can affect marine ecosystems and organisms that depend on calcium carbonate to build shells and skeletons. These changes can influence the health of marine populations and the broader food webs that depend on them.
+
+Examining the relationship between global CO2 emissions and surface-ocean pH can help us better understand how human activities relate to changes in ocean chemistry. However, the ocean does not necessarily respond immediately to changes in atmospheric CO2. Comparing annual changes allows us to explore whether the two measurements move together over time, while also considering the possibility of delays and other environmental influences.
+
+## Methodology
+
+To investigate this relationship, we compare the year-to-year percentage change in global CO2 emissions with the year-to-year absolute change in median surface-ocean pH.
+
+First, we arrange the combined annual dataset chronologically and calculate the difference between each year and the previous year. CO2 emissions are measured using percentage change because this allows us to compare relative increases and decreases across years, even when the overall emissions values differ substantially.
+
+Ocean pH is measured using absolute change rather than percentage change because pH is a logarithmic measurement. A negative change indicates that the median surface-ocean pH decreased, while a positive change indicates that it increased.
+
+Only consecutive years with measurements available in both datasets are included. For example, if measurements are available for 2000 and 2001, their difference is included. If the next available observation is 2003, that comparison is excluded because it does not represent a one-year change.
+
+The annual median pH is calculated from measurements collected within the upper 10 meters of the ocean. Using the median helps reduce the influence of unusually high or low individual measurements.
+
+Finally, we use a scatterplot, a time-series visualization, Pearson correlation, and a linear regression model to examine the relationship between the two annual changes.
+
+## Visualization 1: Relationship Between Annual Changes
+
+The first visualization is a scatterplot comparing annual percentage changes in global CO2 emissions with annual absolute changes in median surface-ocean pH.
+
+Each point represents a comparison between two consecutive years. The horizontal axis shows the percentage change in global CO2 emissions, while the vertical axis shows the change in median surface-ocean pH.
+
+The dashed horizontal and vertical lines represent zero change. Points to the right of the vertical line represent years when CO2 emissions increased, while points below the horizontal line represent years when median surface-ocean pH decreased.
+
+The regression line illustrates the overall direction of the linear relationship between the two measurements. The shaded region represents the confidence interval around the estimated regression line.
+
+This graph helps us determine whether larger increases in global CO2 emissions tend to occur alongside decreases in surface-ocean pH.
+
+```{r}
+#| label: rate-of-change-scatterplot
+#| fig-width: 9
+#| fig-height: 6
+
+ggplot(
+  rate_of_change,
+  aes(
+    x = co2_change,
+    y = ph_change
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    color = "gray70",
+    linetype = "dashed"
+  ) +
+  geom_vline(
+    xintercept = 0,
+    color = "gray70",
+    linetype = "dashed"
+  ) +
+  geom_point(
+    color = "#2878B5",
+    size = 2.5,
+    alpha = 0.7
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    color = "#D95F02",
+    fill = "#FDBB84"
+  ) +
+  labs(
+    title = "Annual Changes in Global CO2 Emissions and Ocean pH",
+    subtitle = "Comparing changes between consecutive years",
+    x = "Annual Change in Global CO2 Emissions (%)",
+    y = "Annual Change in Median Surface-Ocean pH",
+    caption = "Each point represents a comparison between consecutive years. Shaded area shows the 95% confidence interval."
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+    axis.title = element_text(
+      face = "bold"
+    )
+  )
+```
+
+## Visualization 2: Annual Changes Over Time
+
+The second visualization examines how annual changes in global CO2 emissions and surface-ocean pH vary over time.
+
+Unlike the first scatterplot, which focuses on the relationship between the two measurements, this graph shows when increases and decreases occurred. It allows us to identify years with unusually large changes and examine whether patterns in emissions and ocean pH appear at similar or different times.
+
+The visualization uses two separate panels, one for CO2 emissions and one for ocean pH. Separate vertical axes are necessary because the measurements use different units and scales. CO2 emissions are represented as percentage changes, while ocean pH is represented as absolute changes.
+
+The horizontal dashed line represents zero change in both panels. Values above this line indicate increases, while values below it indicate decreases. Looking at the two panels together helps us explore whether changes in emissions and ocean pH appear to follow similar patterns over time.
+
+```{r}
+#| label: annual-changes-over-time
+#| fig-width: 9
+#| fig-height: 8
+
+ggplot(
+  changes_over_time,
+  aes(
+    x = year,
+    y = annual_change
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    color = "gray70",
+    linetype = "dashed"
+  ) +
+  geom_line(
+    color = "#2878B5",
+    linewidth = 0.8
+  ) +
+  geom_point(
+    color = "#D95F02",
+    size = 2
+  ) +
+  facet_wrap(
+    ~measurement,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  labs(
+    title = "Year-to-Year Changes in CO2 Emissions and Ocean pH",
+    subtitle = "Annual changes across consecutive years",
+    x = "Year",
+    y = "Annual Change",
+    caption = "CO2 emissions are shown as percentage change; pH is shown as absolute change."
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+    axis.title = element_text(
+      face = "bold"
+    ),
+    strip.text = element_text(
+      face = "bold",
+      size = 11
+    )
+  )
+```
+
+## Statistical Results
+
+The Pearson correlation coefficient is **`r round(correlation, 3)`**.
+
+The linear regression model has an R-squared value of **`r round(model_r_squared, 3)`**.
+
+The analysis includes **`r number_of_comparisons`** consecutive-year comparisons.
+
+The Pearson correlation coefficient describes the direction and strength of the linear relationship between annual changes in CO2 emissions and annual changes in surface-ocean pH. A negative correlation indicates that increases in CO2 emissions tend to be associated with decreases in surface-ocean pH. A positive correlation indicates that the two measurements tend to increase or decrease together. A value closer to zero indicates a weaker linear relationship.
+
+The R-squared value describes the proportion of variation in annual pH changes that is explained by the linear regression model using annual CO2 emissions changes. A higher R-squared value indicates that the model accounts for a larger proportion of the observed variation, while a lower value suggests that other factors may explain more of the variation.
+
+These statistics help describe the relationship between the two measurements, but they do not establish that changes in emissions directly cause changes in ocean pH.
+
+## Interpretation and Limitations
+
+Together, the two visualizations provide different perspectives on the relationship between global CO2 emissions and surface-ocean pH. The scatterplot illustrates the overall association between annual changes in the two measurements, while the time-series visualization shows how those changes vary across individual years.
+
+The Pearson correlation and R-squared values provide additional information about the strength and direction of the linear relationship. A negative association would be consistent with the expectation that increasing CO2 emissions are related to decreasing ocean pH. However, the strength of this relationship must be considered alongside the limitations of the datasets and the analysis.
+
+Several limitations should be considered:
+
+- **Uneven ocean sampling:** GLODAP measurements are collected from different locations, and some years contain substantially more observations than others. The annual median may therefore be influenced by which locations were sampled in a particular year.
+- **Limited time overlap:** Only years represented in both datasets can be included. Requiring consecutive-year observations further reduces the number of comparisons available for analysis.
+- **Ocean response time:** The ocean absorbs atmospheric CO2 over time. Changes in emissions may therefore not correspond immediately with changes in ocean pH.
+- **Other environmental factors:** Ocean pH is also influenced by temperature, biological activity, salinity, and ocean circulation. These factors may contribute to changes that are not explained by global CO2 emissions alone.
+- **Global aggregation:** The analysis uses one annual median for all qualifying surface-ocean measurements. This can hide regional differences, especially because the geographic locations sampled may vary from year to year.
+- **Correlation does not establish causation:** Even if the analysis identifies a relationship between the two measurements, it cannot establish that changes in global CO2 emissions directly caused the observed annual changes in ocean pH.
+
+Overall, this analysis provides a way to investigate whether annual changes in global CO2 emissions correspond with annual changes in surface-ocean pH. The results should be interpreted as an association between two sets of annual measurements rather than evidence of a direct causal relationship. Future analysis could examine regional ocean measurements, account for possible time delays, and include additional environmental variables to better understand the factors associated with ocean acidification.
+
+# Research Question 2
+
+## Research Question
+
+**Is there a statistically significant difference in average seawater pH and its rate of decline between the Northern Hemisphere and the Southern Hemisphere?**
+
+## Background and Motivation
+
+Atmospheric CO2 dissolves into seawater to form carbonic acid, lowering seawater pH and driving ocean acidification. Because marine organisms that build shells and skeletons from calcium carbonate depend on stable ocean chemistry, declining pH can harm marine populations and broader food webs.
+
+Comparing the Northern and Southern Hemispheres highlights how differences in emissions, landmass, and ocean circulation shape ocean acidity. Our exploratory plots show higher total CO2 emissions and distinct seawater pH patterns in the Northern Hemisphere alongside lower emissions and separate pH trends in the Southern Hemisphere. Examining both average seawater pH and its rate of decline across hemispheres helps clarify whether acidification levels and rates differ significantly between regions.
+
+## Data and Methodology
+
+To evaluate whether average seawater pH and its rate of decline differ significantly between the Northern and Southern Hemispheres, we analyze the combined hemispheric dataset across year, hemisphere, mean pH, and total CO2 emissions.
+
+We compare average seawater pH and pH decline rates over time between the Northern and Southern Hemispheres while accounting for differing observation windows across regions. Using ggplot2, we plot LOESS-smoothed, standardized trends of total CO2 and average seawater pH over time by hemisphere, as well as a scatterplot of average seawater pH against total CO2 with linear regression lines by hemisphere. Finally, we pair these visual patterns with formal statistical tests comparing average seawater pH and pH decline rates across hemispheres to determine whether observed differences are statistically significant.
+
+#Data Cleaning
+
+```{r}
+# --- Setup & Libraries ---
+library(CoordinateCleaner)
+library(dplyr)
+library(ggplot2)
+
+# Load built-in country coordinates
+data(countryref)
+
+coords_lookup <- countryref |>
+  filter(type == "country") |>
+  group_by(iso3, name) |>
+  summarize(
+    lon = median(centroid.lon, na.rm = TRUE),
+    lat = median(centroid.lat, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  rename(Code = iso3)
+
+# Attach long/lat to CO2 dataset and assign hemisphere
+emissions_with_coords <- emissions_raw |>
+  left_join(coords_lookup, by = "Code") |>
+  mutate(
+    hemisphere = if_else(lat >= 0, "Northern", "Southern")
+  )
+
+# Assign hemisphere to seawater dataset using observation latitude
+ocean_surface <- ocean_surface |>
+  mutate(
+    hemisphere = if_else(latitude >= 0, "Northern", "Southern")
+  )
+
+
+# Summarize seawater pH and CO2 emissions by hemisphere and year
+hemi_yearly <- ocean_surface |>
+  filter(!is.na(hemisphere), !is.na(year), !is.na(phtsinsitutp)) |>
+  group_by(hemisphere, year) |>
+  summarize(mean_ph = mean(phtsinsitutp, na.rm = TRUE), .groups = "drop")
+
+co2_column <- names(emissions_with_coords)[
+  grepl("^Annual CO", names(emissions_with_coords), ignore.case = TRUE)
+][1]
+
+emissions_yearly <- emissions_with_coords |>
+  filter(!is.na(hemisphere), !is.na(Year)) |>
+  group_by(hemisphere, year = Year) |>
+  summarize(
+    total_co2 = sum(.data[[co2_column]], na.rm = TRUE),
+    .groups = "drop"
+  )
+
+hemi_combined <- hemi_yearly |>
+  inner_join(emissions_yearly, by = c("hemisphere", "year"))
+```
+
+## Visualization #1
+
+This visualization examines how trends in total CO2 emissions and average seawater pH vary over time for the Northern and Southern Hemispheres. Unlike the scatterplot, which plots raw total CO2 emissions against average seawater pH with linear trend lines, this graph shows how both measurements move across years and helps reveal when each series rises or falls or shifts at different times. Both variables are plotted on a shared standardized vertical axis (scale()), with solid lines for CO2 emissions and dashed lines for seawater pH, colored by hemisphere—where 0 represents each series' mean, positive values sit above 0, and negative values sit below 0.
+
+```{r}
+ggplot(hemi_combined, aes(x = year, color = hemisphere)) +
+  geom_smooth(
+    aes(y = as.numeric(scale(total_co2)), linetype = "CO2 emissions"),
+    method = "loess",
+    se = FALSE,
+    span = 0.5
+  ) +
+  geom_smooth(
+    aes(y = as.numeric(scale(mean_ph)), linetype = "Seawater pH"),
+    method = "loess",
+    se = FALSE,
+    span = 0.5
+  ) +
+  labs(
+    title = "Smoothed CO2 Emissions and Seawater pH Trends",
+    x = "Year",
+    y = "Standardized Value",
+    color = "Hemisphere",
+    linetype = "Measurement"
+  ) +
+  scale_linetype_manual(
+    values = c("CO2 emissions" = "solid", "Seawater pH" = "dashed")
+  ) +
+  theme_minimal()
+
+```
+
+## Visualization #2
+
+This visualization compares total CO2 emissions with average seawater pH across the Northern and Southern Hemispheres, plotting each data point and fitting a separate linear trend line for each hemisphere. It highlights the overall linear relationship between emissions and pH in each group—showing a downward pH slope across a broader emissions range in the Northern Hemisphere versus a steeper slope over a tightly clustered, narrow low-emission range with wider vertical pH scatter in the Southern Hemisphere.
+
+```{r}
+plot_ly(hemi_combined, x = ~year, color = ~hemisphere,
+        colors = c(Northern = "#F8766D", Southern = "#00BFC4")) |>
+  add_lines(y = ~as.numeric(scale(total_co2)),
+            name = ~paste(hemisphere, "– CO2 emissions")) |>
+  add_lines(y = ~as.numeric(scale(mean_ph)),
+            name = ~paste(hemisphere, "– Seawater pH"),
+            line = list(dash = "dash")) |>
+  layout(
+    title = "CO2 Emissions and Seawater pH Trends",
+    xaxis = list(title = "Year", gridcolor = "#eeeeee", zeroline = FALSE),
+    yaxis = list(title = "Standardized Value", gridcolor = "#eeeeee", zeroline = FALSE),
+    legend = list(title = list(text = "Hemisphere / Measurement")),
+    plot_bgcolor = "white"
+  )
+
+```
+
+## Findings and Interpretation
+
+Together, the two visualizations provide different perspectives on the relationship between CO2 emissions and seawater pH across the Northern and Southern Hemispheres. The scatterplot ("Relationship Between CO2 Emissions and Seawater pH") illustrates the overall linear association between total CO2 emissions and average seawater pH with separate trend lines by hemisphere, while the time-series visualization ("Smoothed CO2 Emissions and Seawater pH Trends") shows how LOESS-smoothed standardized values of both variables change over the years.
+
+The linear trend lines and smoothed trajectories provide additional information about the direction and pattern of these relationships across hemispheres. A downward slope in seawater pH alongside rising CO2 emissions would be consistent with the expectation that increasing CO2 emissions are associated with lower ocean pH. However, the strength and reliability of these patterns must be considered alongside the limitations of the datasets and the visualizations.
+
+**Several limitations should be considered:**
+
+\-**Uneven ocean sampling and narrow emission range**: Seawater pH measurements are collected from specific sampling locations and years, and some years or regions contain fewer observations than others. In the Southern Hemisphere, total CO2 emissions remain tightly clustered near the low end of the scale, leaving a narrow horizontal range and wide vertical scatter in pH that make the fitted slope less informative.
+
+\-**Different time coverage by hemisphere**: In the time-series plot, the Southern Hemisphere series begins later (around 1990) than the Northern Hemisphere series (late 1970s), limiting how far back comparisons can be made between hemispheres.
+
+Overall, these two visualizations provide a way to examine how total CO2 emissions and average seawater pH relate both across emission levels and over time in each hemisphere. The results should be interpreted as associations rather than proof of a direct causal relationship. Future analysis could examine regional ocean measurements, account for possible time delays, and incorporate additional environmental variables to better understand the factors associated with changes in seawater pH.
+
+# Research Question 3
+
+## Research Question
+
+**Do different ocean regions experience different rates of acidification in relation to changes in global CO2 emissions?**
+
+## Background and Motivation
+
+This question investigates whether the impact of rising global CO2 emissions on surface ocean pH is the same across the globe or if it differs across polar, temperate and tropical regions, and experiences distinct rates, patterns and predictability of acidification.
+
+As CO2 emissions accumulate in the atmosphere, the ocean absorbs a significant amount of this carbon, affecting global ocean acidification. However, these physical and chemical changes in the ocean are not uniform across regions.
+
+Latitude significantly affects how rapidly and predictably oceans acidify. Polar waters are characterized by cold temperatures which naturally increase CO2 solubility along with dynamic sea-ice melting. Tropical waters are characterized by warm temperatures and stable CO2 level, however, species like coral reefs are sensitive to small pH shifts. Temperate waters serve as transitional zones which experience moderate seasonal fluctuations and increased industrial and coastal influences.
+
+## Data and Methodology
+
+To examine these regional variations, we classified the oceans into three geographic zones based on latitude. Polar zones include oceans whose absolute latitude is greater than or equal to 60 degrees. Tropical zones include oceans whose absolute latitude is less than or equal to 23.5 degrees and temperature zones include oceans whose absolute latitude ranges from 23.5 degrees to 60 degrees.
+
+First we cleaned the dataset to retain valid coordinates, year and pH measurements. We then computed the annual median surface ocean pH for each region to minimize the influence of outliers. Next, we integrated these median pH values into global annual CO2 levels using an inner join by year. Finally, we used a z-score to standardize the data since both measurements used different units of measurement.
+
+Finally, our two visualizations for this question is a standardized time-series facet which compares global CO2 emissions trajectories against regional ocean pH changes over time. The second graph is a faceted scatter plot with a linear regression line which compares global CO2 emissions and median surface ocean pH in each region.
+
+## Data Cleaning
+
+```{r}
+
+# Classify ocean observations by geographic region
+regional_ocean <- ocean_surface |>
+  filter(
+    !is.na(latitude),
+    !is.na(year),
+    !is.na(phtsinsitutp)
+  ) |>
+  mutate(
+    region = case_when(
+      abs(latitude) >= 60 ~ "Polar",
+      abs(latitude) <= 23.5 ~ "Tropical",
+      abs(latitude) > 23.5 & abs(latitude) < 60 ~ "Temperate"
+    )
+  )
+
+# Calculate annual median pH for each region
+regional_ph <- regional_ocean |>
+  group_by(region, year) |>
+  summarize(
+    median_ph = median(phtsinsitutp, na.rm = TRUE),
+    number_of_observations = n(),
+    .groups = "drop"
+  )
+
+# Combine regional pH data with global CO2 emissions
+regional_co2 <- regional_ph |>
+  inner_join(annual_co2, by = "year") |>
+  arrange(region, year)
+
+# Find the years covered by ocean pH observations
+ph_year_range <- range(regional_ph$year, na.rm = TRUE)
+
+# Prepare standardized CO2 emissions
+co2_plot <- annual_co2 |>
+  filter(
+    year >= ph_year_range[1],
+    year <= ph_year_range[2]
+  ) |>
+  mutate(
+    standardized_value = as.numeric(scale(co2_emissions))
+  )
+
+# Prepare standardized pH values for each region
+ph_plot <- regional_ph |>
+  group_by(region) |>
+  mutate(
+    standardized_value = as.numeric(scale(median_ph))
+  ) |>
+  ungroup()
+```
+
+## Visualization 1
+
+```{r}
+
+# Add labels to separate the two measurements
+co2_plot <- co2_plot |>
+  mutate(variable = "Global CO2 Emissions")
+
+ph_plot <- ph_plot |>
+  mutate(variable = "Ocean pH")
+
+ggplot() +
+  geom_line(
+    data = co2_plot,
+    aes(x = year, y = standardized_value),
+    color = "black",
+    linewidth = 1
+  ) +
+  geom_line(
+    data = ph_plot,
+    aes(
+      x = year,
+      y = standardized_value,
+      color = region
+    ),
+    linewidth = 0.9
+  ) +
+  facet_wrap(~ variable, ncol = 1) +
+  labs(
+    title = "Global CO2 Emissions and Ocean pH Trends Across Regions",
+    subtitle = "Comparing standardized changes over time",
+    x = "Year",
+    y = "Standardized Value",
+    color = "Ocean Region"
+  ) +
+  theme_minimal()
+
+```
+
+## Visualization 2
+
+```{r}
+
+ggplot(
+  regional_co2,
+  aes(x = co2_emissions, y = median_ph)
+) +
+  geom_point(alpha = 0.6, color = "steelblue") +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    color = "darkred"
+  ) +
+  facet_wrap(~ region) +
+  labs(
+    title = "Global CO2 Emissions and Surface-Ocean pH by Region",
+    subtitle = "Comparing the relationship across polar, temperate, and tropical waters",
+    x = "Global Annual CO2 Emissions",
+    y = "Median Surface-Ocean pH"
+  ) +
+  theme_minimal()
+
+```
+
+## Findings and Interpretation
+
+This first visualization is a time series graph that looks at changes from the late 1970s through the early 2020s. The top graph displays global CO2 emissions while the bottom graph displays surface ocean pH trajectories separated into the polar, tropical and temperate regions.
+
+Since the emissions and pH values use different units of measurement, the values are plotted on a z-score vertical axis where 0 represents the long term average. Values above the 0 indicate years that are higher than the average while values below the 0 indicate years which are lower than the average.
+
+We found that CO2 emissions increase steadily over time. In the 1970s, the standard unit was -1.3 and it increased to +1.5 by the 2020s. In the bottom panel we see that all three oceans show a long term decline from positive standardized values in the 1980s and 1990s to negative values starting in the 2010s which mirrors the rise in global emissions. Lastly, the three regions don’t decline at the same pace. Polar waters show extreme year to year swings which included a large upward spike in 2014 with a +3.7. Temperate and topical regions however show somewhere downward paths after 2000.
+
+The second graph is a three panel scatterplot that compares the annual CO2 emissions on the horizontal axis against the median surface ocean pH on the vertical axis across the three regions.
+
+Each blue point represents a single year’s observation in that specific region, while the dark red line represents the regression trendline and the shaded gray areas around it represent the 95% confidence interval. Viewing the regions side by side makes it easier to compare the steepness of the acidification and how tightly the data points follow the trend line in each climate zone.
+
+Every panel shows a downward trend which confirms that higher global CO2 levels correspond with lower pH across all the oceans in each region. The Polar panel shows the widest scatter of points, ranging from 8.0 to 8.45 pH levels, which creates a wide shaded confidence band. This tells us that while polar regions acidify slowly over time, local conditions cause bigger variations in pH year to year. In both temperate and tropical regions, the points cluster around the downward trendline and have narrower confidence bands. Tropical waters show the tightest pattern (the range of pH stays between 8.03-8.15) which indicates a steady and predictable pattern of decline in pH as CO2 emissions rise globally.
+
+**Several limitations should be considered:** This analysis indicates that while every ocean region has different responses to the increase in global CO2 emissions, the stability and predictability of that trend vary based on latitude. Tropical and temperature waters show smooth and steady responses to the CO2 emissions, whereas polar waters experience high variability.
+
+Some limitations to note are that research cruises visit polar and remote regions far less frequently than they visit tropical or temperate regions which can lead to smaller or less consistent data sampling in extreme latitudes. Regional pH is also greatly influenced by local factors such as temperature fluctuations, freshwater runoff etc, which can sometimes mask the signal of global emissions. Lastly, broadly grouping all the oceans into three zones hides smaller localized dynamics.
+
+# Conclusion and Coding Notes
+
+## Row
+
+### Column
+
+#### Overall Conclusion
+
+#### Overall Conclusion
+
+This project explored the relationship between global CO2emissions and changes in surface-ocean pH using two datasets: Our World in Data's Annual CO2Emissions dataset and GLODAPv3. Through three research questions, we examined how annual changes in emissions relate to ocean pH, how patterns differ between the Northern and Southern Hemispheres, and how surface-ocean pH varies across polar, temperate, and tropical regions.
+
+**Key Findings**
+
+- **Research Question 1:** We compared year-to-year percentage changes in global CO2 emissions with year-to-year changes in median surface-ocean pH. The Pearson correlation coefficient was **`r round(correlation, 3)`**, and the linear regression model had an R-squared value of **`r round(model_r_squared, 3)`**. These results describe the strength and direction of the relationship between annual changes in the two measurements. Together, the scatterplot and time-series visualization show how these changes vary over time. However, the relationship should be interpreted as an association rather than evidence that annual changes in emissions directly cause immediate changes in ocean pH.
+
+- **Research Question 2:** Our visualizations showed different patterns in the Northern and Southern Hemispheres. The Northern Hemisphere had higher total CO2emissions and a broader range of emission values, while the Southern Hemisphere had lower emissions and a narrower range. Both hemispheres displayed downward trends in seawater pH as emissions increased. However, the Southern Hemisphere had greater variation in pH across its narrower emission range, making its regression trend less informative. The time-series visualization also showed that the available observations began later for the Southern Hemisphere. Although these patterns suggest differences between the hemispheres, our current analysis does not include a formal statistical significance test, so we cannot conclude whether the differences are statistically significant.
+
+- **Research Question 3:** Our regional analysis showed that surface-ocean pH generally declined across polar, temperate, and tropical regions while global CO2emissions increased. However, the patterns varied by region. Polar waters showed the greatest year-to-year fluctuations, including a noticeable upward spike in 2014. Temperate and tropical waters showed more consistent downward patterns, with tropical waters displaying the narrowest range of pH values and the closest clustering around the regression trendline. These patterns suggest that changes in ocean pH are not uniform across geographic regions. However, because the same global CO2emissions measurements were compared with each region's pH data, these results show regional pH patterns alongside global emissions trends rather than differences in regional CO2emissions.
+
+**Overall,** our findings illustrate how rising global CO2emissions and declining surface-ocean pH are related over time, while also highlighting differences in observed pH patterns across hemispheres and ocean regions. The results are consistent with the broader connection between atmospheric CO2and ocean acidification, but several limitations affect how they should be interpreted. GLODAPv3 measurements are not collected evenly across all locations or years, and some regions have substantially fewer observations than others. Additionally, ocean pH is influenced by other factors, including temperature, salinity, biological activity, freshwater input, and ocean circulation. Our use of annual averages and medians can also hide smaller-scale regional differences.
+
+Ultimately, this project demonstrates the value of combining global emissions data with oceanographic measurements to investigate changes in ocean chemistry. While our analysis identifies patterns and associations that are consistent with ocean acidification, further research using more consistent regional sampling, formal statistical tests, and additional environmental variables would help provide a more complete understanding of how and why ocean acidification varies across the world's oceans.
+
+### Column
+
+#### Coding Notes
+
+This project was completed using **R and Quarto** to clean, analyze, and visualize data from two publicly available datasets: Our World in Data's Annual CO2 Emissions dataset and GLODAPv3.
+
+**Additional R Functions and Syntax**
+
+- **`mutate()`:** We use `mutate()` to create new variables and transform existing columns throughout our analysis. For example, we use it to convert years into integers, create a new `pH` column from the original pH measurements, calculate year-to-year changes in CO2 emissions and ocean pH, classify ocean observations into polar, temperate, and tropical regions, and standardize measurements for comparison. This allows us to prepare variables for our visualizations and statistical analyses while keeping the original data columns available.
+
+- **`filter()`:** We use `filter()` to select specific rows from our datasets based on conditions relevant to our research questions. For example, we use it to select global CO2 emissions, keep ocean measurements from the upper 10 meters, remove observations with missing or invalid values, and retain only consecutive years when calculating annual changes. We also use it to select observations with valid geographic coordinates and pH measurements for our regional analysis. This helps ensure that our analysis focuses on relevant and reliable observations.
+
+- **`summarize()`:** We use summarize() to calculate the median surface-ocean pH for each ocean region and year in Research Question 3. By grouping the data by region and year, this function combines individual ocean measurements into one representative pH value for each group. We use these summarized values alongside annual global CO2 emissions to compare pH patterns across different latitudes. Calculating the median helps reduce the influence of unusually high or low measurements, while using n() to count observations allows us to track sample sizes and identify years with limited data. This helps us understand why polar regions show greater year-to-year fluctuations than other regions.
+
+- **`cor()`:** We use `cor()` to calculate the Pearson correlation coefficient between year-to-year percentage changes in global CO2 emissions and absolute changes in surface-ocean pH. This statistic measures the direction and strength of the linear relationship between the two variables. We use it alongside our scatterplot and linear regression model to evaluate whether annual changes in emissions are associated with changes in ocean pH. A correlation coefficient provides a numerical measure of this relationship that cannot be determined as precisely by looking at the visualization alone.
+
+**Other Functions and Syntax**
+
+- **`CoordinateCleaner (data(countryref))`:** Used in order to access its built-in `countryref` reference dataset of geographic centroids, since the CO2 emissions dataset contained only 3-letter country codes (`Code`) rather than latitude and longitude coordinates. Filtering `countryref` to country entries and calculating the median coordinates for each country created a lookup table to classify each country into the Northern or Southern Hemisphere.
+
+- **`median(..., na.rm = TRUE)` and `.groups = "drop"`:** Used to summarize country coordinates without allowing outlier territories to skew a country's center point, while `na.rm = TRUE` ensured missing coordinate entries were not included in the calculation. Adding `.groups = "drop"` ungrouped the summary table afterward so subsequent joins and mutations would not remain tied to the prior grouping structure.
+
+- **`grepl()` and `.data[[co2_column]]`:** Used to locate and reference the annual CO2 emissions column. Searching column names with `grepl("^Annual CO", ..., ignore.case = TRUE)` identified the exact column name, and passing it into `.data[[co2_column]]` inside `summarize()` allowed us to sum the target variable programmatically.
+
+- **`geom_smooth(method = "lm", se = FALSE)`:** Used to overlay a separate linear trend line for each hemisphere (`color = hemisphere`) on top of the scatter points so the overall relationship between total CO2 emissions and average seawater pH is easier to compare visually. Setting `method = "lm"` fits a straight linear regression line rather than a default smoother, while `se = FALSE` hides the shaded confidence band so the plot stays clean and uncluttered.
+
+- **`case_when()`:** We use `case_when()` to classify continuous ocean latitude values into three geographic regions: polar, temperate, and tropical. By checking multiple conditions, this function assigns each ocean measurement to the appropriate region based on its latitude. This allows us to group and compare pH measurements across different ocean regions in Research Question 3. Unlike `filter()`, which selects rows based on conditions, `case_when()` creates a new categorical variable that labels each observation. We learned how to use `case_when()` by reviewing the dplyr documentation and its examples.
+
+- **`scale()`:** We use `scale()` to standardize global CO2 emissions and surface-ocean pH measurements so they can be compared on the same scale despite having different units and ranges. The function converts the raw values into z-scores by subtracting the mean and dividing by the standard deviation. This makes it easier to compare patterns and trends between the two variables in our visualizations. Unlike `mutate()` or `filter()`, which transform or select data without standardizing its distribution, `scale()` centers the values around zero and adjusts them based on their variability. We learned how to use `scale()` by reviewing R standardization examples and online resources.
+
+
+**Packages Used**
+
+- `tidyverse`: Data cleaning, manipulation, and visualization.
+- `lubridate`: Date-related functions.
+- `scales`: Formatting values and graph labels.
+- `patchwork`: Combining visualizations.
+- `CoordinateCleaner`: Accessing geographic reference data for the hemispheric analysis.
+
+**Important Data Cleaning Steps**
+
+- Replaced missing-value codes (`-9999`) in the GLODAPv3 dataset with `NA`.
+- Filtered ocean measurements to include observations from the upper 10 meters of the ocean.
+- Kept observations with valid pH measurements and the selected quality-control flag.
+- Filtered the emissions dataset to use global (`World`) annual CO2 emissions.
+- Combined annual emissions and ocean pH measurements by year.
+
+**Analysis Techniques and Functions**
+
+- `group_by()` and `summarize()` to calculate annual and regional pH statistics.
+- `inner_join()` to combine the emissions and ocean datasets.
+- `lag()` to calculate year-to-year changes.
+- `lm()` to fit linear regression models.
+- `scale()` to standardize values for comparing trends across different measurements.
+- `case_when()` to classify ocean observations into polar, temperate, and tropical regions.
+- `ggplot()` to create scatterplots, time-series graphs, and regional comparisons.
+
+**Additional Notes**
+
+All visualizations and statistical analyses were created in R. The dashboard was rendered using Quarto and includes the data preparation, research questions, visualizations, and interpretations in one interactive report.
