@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ahana Samaddar, Aditi Kesarwani, &amp; Sirisha Pyakurel">
+
+<title>Global CO2 Emissions and Ocean Acidification</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="ocean_acidification_dashboard_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-html/popper.min.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ocean_acidification_dashboard_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ocean_acidification_dashboard_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="ocean_acidification_dashboard_files/libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="ocean_acidification_dashboard_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="ocean_acidification_dashboard_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ocean_acidification_dashboard_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ocean_acidification_dashboard_files/libs/bootstrap/bootstrap-eaf27e231d00dbd2edd466ed37f8208d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="ocean_acidification_dashboard_files/libs/bootstrap/bootstrap-dark-eaf27e231d00dbd2edd466ed37f8208d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="ocean_acidification_dashboard_files/libs/bootstrap/bootstrap-eaf27e231d00dbd2edd466ed37f8208d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="ocean_acidification_dashboard_files/libs/quarto-dashboard/quarto-dashboard.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-dashboard/stickythead.js"></script>
+
+
+
+<script src="ocean_acidification_dashboard_files/libs/quarto-dashboard/web-components.js" type="module"></script>
+<script src="ocean_acidification_dashboard_files/libs/quarto-dashboard/components.js"></script>
+
+<link href="ocean_acidification_dashboard_files/libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="ocean_acidification_dashboard_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/typedarray-0.1/typedarray.min.js"></script>
+<script src="ocean_acidification_dashboard_files/libs/jquery-3.5.1/jquery.min.js"></script>
+<link href="ocean_acidification_dashboard_files/libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="ocean_acidification_dashboard_files/libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="ocean_acidification_dashboard_files/libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
+<script src="ocean_acidification_dashboard_files/libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+
+</head>
+
+<body class="quarto-dashboard fullcontent quarto-light">
+
+<header id="quarto-dashboard-header">
+<nav class="navbar navbar-expand-md slim" data-bs-theme="dark">
+  <div class="navbar-container container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dashboard-collapse" aria-controls="dashboard-collapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>    
+
+
+    <div class="navbar-brand-container">
+
+
+      <div class="navbar-title">
+        <div class="navbar-title-text"><a href="#">Global CO2 Emissions and Ocean Acidification</a></div>
+        <div class="navbar-subtitle">Exploring changes in surface-ocean pH</div>
+        <div class="navbar-author">Ahana Samaddar, Aditi Kesarwani, &amp; Sirisha Pyakurel</div>
+      </div>
+    </div>
+<div id="dashboard-collapse" class="navbar-collapse collapse"><ul class="navbar-nav navbar-nav-scroll me-auto" role="tablist"><li class="nav-item" role="presentation"><a id="tab-introduction" class="nav-link active" data-bs-toggle="tab" role="tab" data-bs-target="#introduction" data-scrolling="true" href="#introduction" aria-controls="introduction" aria-selected="true"><span class="nav-link-text">Introduction</span></a></li><li class="nav-item" role="presentation"><a id="tab-research-question-1" class="nav-link" data-bs-toggle="tab" role="tab" data-bs-target="#research-question-1" data-scrolling="true" href="#research-question-1" aria-controls="research-question-1" aria-selected="false"><span class="nav-link-text">Research Question 1</span></a></li><li class="nav-item" role="presentation"><a id="tab-research-question-2" class="nav-link" data-bs-toggle="tab" role="tab" data-bs-target="#research-question-2" data-scrolling="true" href="#research-question-2" aria-controls="research-question-2" aria-selected="false"><span class="nav-link-text">Research Question 2</span></a></li><li class="nav-item" role="presentation"><a id="tab-research-question-3" class="nav-link" data-bs-toggle="tab" role="tab" data-bs-target="#research-question-3" data-scrolling="true" href="#research-question-3" aria-controls="research-question-3" aria-selected="false"><span class="nav-link-text">Research Question 3</span></a></li><li class="nav-item" role="presentation"><a id="tab-conclusion-and-coding-notes" class="nav-link" data-bs-toggle="tab" role="tab" data-bs-target="#conclusion-and-coding-notes" data-scrolling="true" href="#conclusion-and-coding-notes" aria-controls="conclusion-and-coding-notes" aria-selected="false"><span class="nav-link-text">Conclusion and Coding Notes</span></a></li></ul></div></div>
+</nav>
+</header>
+<div class="page-layout-custom quarto-dashboard-content bslib-gap-spacing html-fill-container dashboard-scrolling quarto-dashboard-pages">  
+
+<p><img src="https://www.climate.gov/sites/default/files/2024-10/greenhouse-gas-ocean-acidification-coral-reef.jpg"></p>
+<div class="bslib-grid-item html-fill-item tab-content bslib-grid" data-layout="flow" style="display: grid; grid-template-rows: minmax(3em, 1fr); grid-auto-columns: minmax(0, 1fr);">
+<div id="introduction" class="dashboard-page tab-pane show active html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-introduction">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content) minmax(3em, max-content) minmax(3em, max-content) minmax(3em, max-content) minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>Our project examines how rising global carbon dioxide emissions have affected ocean acidification over time. It is clear carbon dioxide emissions have increased over the past few decades, and as they have risen, ocean pH levels have decreased. According to the National Oceanic and Atmospheric Administration (NOAA), annual fossil fuel emissions surged from an average of 11 billion tons of carbon dioxide per year in the 1960s to 35 billion tons per year by the 2010s, with the ocean absorbing roughly 30% of carbon dioxide emissions. Tracking ocean acidification helps researchers and policymakers understand how rising carbon dioxide levels are changing seawater chemistry. This knowledge can help them anticipate risks to marine ecosystems, assess the ocean’s continuing capacity to absorb carbon, and develop effective climate policies.</p>
+<p>This analysis draws upon two primary datasets: ocean_raw, available via (https://glodap.info/ ), and emissions_raw, sourced from (https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system ). The ocean_raw dataset includes a collection of seawater pH samples. These samples have been collected around the world and span from [timeline]. It includes the ocean depth of each sample, pH, latitude and longitude, quality of the sample and more. The emissions_raw data set includes the annual carbon dioxide emissions from [number of countries] different countries ranging from [timeline]. This data will allow us to compare carbon dioxide emission rates with ocean pH, analyze the statistical significance of their correlation, and better understand the urgency of addressing ocean acidification.</p>
+<p>Finally, several methodological limitations and ethical considerations must be accounted for when interpreting these results. The data on global carbon emissions is categorized by nation, while ocean sample data includes the specific longitude and latitude of the collected samples. Therefore, there are gaps in temporal coverage, often over representing accessible coastal waters while under sampling remote or deep-ocean regions. Ethically, relying solely on global averages can mask disproportionate impacts on vulnerable coastal communities and fisheries, so these findings must be interpreted as broad observational trends.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p><strong>Data Context:</strong> To investigate our three research questions, we integrated data from two primary public oceanographic datasets.</p>
+<p>Dataset 1: Global Ocean Data Analysis Project Version 3 (GLODAPv3)</p>
+<p>Dataset Information and Availability: GLODAPv3 is publicly available and downloadable at this website: https://glodap.info/index.php/merged-and-adjusted-data-product-v3/.</p>
+<p>Creators and Organizations:</p>
+<p>The dataset is a global effort developed by hundreds of oceanographers and includes lead authors such as Nico Lange, Siv K. Lauvset, Brendan R. Carter and Matthew P. Humphreys. Institutions such as the European Union’s Horizon Europe project OceanICU, U.S. NOAA, and the International Ocean Carbon Coordination Project (IOCCP) have all funded and supported this project.</p>
+<p>Sample Description: This dataset consists of measurements sampled from water columns across oceans around the globe. In total, the GLODAPv3 database comprises millions of physical and chemical measurements compiled from 1,181 research cruises. These recordings range from 1972-2023 across the Arctic, Atlantic, Indian and Pacific oceans. The massive geographic scale and rigorous cross cruise control allows researchers to study global carbon dynamics and acidification consistently. However, a key limitation is that the spatial and temporal coverage remains uneven due to its reliance on historical cruise schedules and accessible transit routes.</p>
+<p>Dataset 2: Ocean Carbon and Acidification Data System (OCADS)</p>
+<p>Dataset Information and Availability:</p>
+<p>OCADS is publicly available and downloadable at this website: https://www.ncei.noaa.gov/products/ocean-carbon-acidification-data-system</p>
+<p>Creators and Organizations: The dataset is hosted and managed by the National Centers for Environmental Information (NCEI) under the National Oceanic and Atmospheric Administration (NOAA) and works with NOAA Ocean Acidification Program (OAP), the Global Ocean Monitoring and Observing Program (GOMO), and international data partners worldwide.</p>
+<p>Sample Description: The dataset includes chemical, physical and biological observations gathered from research vessels, and laboratory experiments across global marine ecosystems. OCADS aggregates collections of discrete bottle samples, underway sensors and autonomous time series measurements across decades of oceanographic research. Records capture regional and global “carbonate chemistry variables” collected across many decades from the ocean globally. These 1,498,120 recordings span from the 1970s to the present across global coastal and open-ocean waters. A primary benefit of this sample is its rigorous federal quality control and adherence to Essential Ocean Variables (EOVs), ensuring high quality data. However, a potential limitation is that coverage of the data can vary between heavily monitored transit areas and remote regions.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p><strong>Our Research Questions:</strong> This project investigates the relationship between global carbon dioxide emissions and changes in surface-ocean pH. We combine annual emissions data with oceanographic measurements to explore how these two environmental indicators relate to one another over time.</p>
+<p>Our analysis focuses on three questions:</p>
+<ul>
+<li><strong>Does the rate of change in global CO2 emissions correspond with the rate of change in surface-ocean pH?</strong></li>
+<li><strong>Is there a statistically significant difference in average seawater pH and its rate of decline between the Northern Hemisphere and the Southern Hemisphere?</strong></li>
+<li><strong>Do different ocean regions experience different rates of acidification in relation to changes in global CO2 emissions?</strong></li>
+</ul>
+<p>Together, these questions examine the relationship from different perspectives: changes over time, differences between hemispheres, and patterns across ocean regions. Understanding these relationships is important because ocean acidification is a global environmental issue, but its effects and observed patterns may vary across different parts of the ocean.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p><strong>Our Data:</strong> We use two publicly available datasets to investigate these questions.</p>
+<p>The first dataset is <a href="https://ourworldindata.org/grapher/annual-co2-emissions-per-country">Annual CO2 Emissions from Our World in Data</a>. The original emissions estimates come primarily from the <a href="https://globalcarbonbudget.org/">Global Carbon Project</a>. The dataset provides annual estimates of carbon dioxide emissions for individual countries and the world. For this project, we use the global annual emissions measurements to examine changes in worldwide CO2 output over time.</p>
+<p>The second dataset is the <a href="https://glodap.info/index.php/merged-and-adjusted-data-product-v3/">Global Ocean Data Analysis Project version 3 (GLODAPv3)</a>. This dataset combines oceanographic measurements collected during research cruises around the world. We use measurements of surface-ocean pH from the upper 10 meters of the ocean to investigate changes in ocean acidity. The dataset also includes information such as sampling year, geographic coordinates, depth, and other oceanographic variables, allowing us to examine differences across ocean regions.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p><strong>Why This Matters:</strong> By combining global emissions estimates with ocean measurements, this project explores how human-produced carbon dioxide emissions relate to changes in ocean chemistry. The results can help illustrate the connection between human activities and environmental changes in marine ecosystems.</p>
+<p>However, both datasets have limitations. Global emissions estimates do not directly measure how much CO2 enters the ocean, and ocean measurements are collected from different locations and research cruises rather than from the same locations every year. Differences in sampling coverage, along with other environmental factors that influence ocean pH, mean that our analysis can identify associations but cannot establish that global emissions alone caused the observed changes.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+</div>
+</div>
+<div id="research-question-1" class="dashboard-page tab-pane grid-skip html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-research-question-1">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content) minmax(3em, max-content) minmax(3em, max-content) minmax(3em, 1fr) minmax(3em, 1fr) minmax(3em, max-content) minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<strong>Does the rate of change in global CO2 emissions correspond with the rate of change in surface-ocean pH?</strong>
+<p>This question explores whether years with larger increases in global CO2 emissions are associated with decreases in surface-ocean pH. Rather than comparing the overall values of emissions and pH, this analysis focuses on how both measurements change from one year to the next. This allows us to investigate whether annual changes in global emissions correspond with annual changes in ocean acidity.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>Carbon dioxide emissions contribute to ocean acidification when atmospheric CO2 dissolves into seawater and reacts with water to form carbonic acid. This process lowers the pH of seawater, making it more acidic.</p>
+<p>Ocean acidification is an important environmental concern because changes in ocean chemistry can affect marine ecosystems and organisms that depend on calcium carbonate to build shells and skeletons. These changes can influence the health of marine populations and the broader food webs that depend on them.</p>
+<p>Examining the relationship between global CO2 emissions and surface-ocean pH can help us better understand how human activities relate to changes in ocean chemistry. However, the ocean does not necessarily respond immediately to changes in atmospheric CO2. Comparing annual changes allows us to explore whether the two measurements move together over time, while also considering the possibility of delays and other environmental influences.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>To investigate this relationship, we compare the year-to-year percentage change in global CO2 emissions with the year-to-year absolute change in median surface-ocean pH.</p>
+<p>First, we arrange the combined annual dataset chronologically and calculate the difference between each year and the previous year. CO2 emissions are measured using percentage change because this allows us to compare relative increases and decreases across years, even when the overall emissions values differ substantially.</p>
+<p>Ocean pH is measured using absolute change rather than percentage change because pH is a logarithmic measurement. A negative change indicates that the median surface-ocean pH decreased, while a positive change indicates that it increased.</p>
+<p>Only consecutive years with measurements available in both datasets are included. For example, if measurements are available for 2000 and 2001, their difference is included. If the next available observation is 2003, that comparison is excluded because it does not represent a one-year change.</p>
+<p>The annual median pH is calculated from measurements collected within the upper 10 meters of the ocean. Using the median helps reduce the influence of unusually high or low individual measurements.</p>
+<p>Finally, we use a scatterplot, a time-series visualization, Pearson correlation, and a linear regression model to examine the relationship between the two annual changes.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr) minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>The first visualization is a scatterplot comparing annual percentage changes in global CO2 emissions with annual absolute changes in median surface-ocean pH.</p>
+<p>Each point represents a comparison between two consecutive years. The horizontal axis shows the percentage change in global CO2 emissions, while the vertical axis shows the change in median surface-ocean pH.</p>
+<p>The dashed horizontal and vertical lines represent zero change. Points to the right of the vertical line represent years when CO2 emissions increased, while points below the horizontal line represent years when median surface-ocean pH decreased.</p>
+<p>The regression line illustrates the overall direction of the linear relationship between the two measurements. The shaded region represents the confidence interval around the estimated regression line.</p>
+<p>This graph helps us determine whether larger increases in global CO2 emissions tend to occur alongside decreases in surface-ocean pH.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<div class="cell-output-display html-fill-item html-fill-container">
+<img src="ocean_acidification_dashboard_files/figure-html/rate-of-change-scatterplot-1.png" class="img-fluid quarto-dashboard-img-contain">
+</div>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr) minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>The second visualization examines how annual changes in global CO2 emissions and surface-ocean pH vary over time.</p>
+<p>Unlike the first scatterplot, which focuses on the relationship between the two measurements, this graph shows when increases and decreases occurred. It allows us to identify years with unusually large changes and examine whether patterns in emissions and ocean pH appear at similar or different times.</p>
+<p>The visualization uses two separate panels, one for CO2 emissions and one for ocean pH. Separate vertical axes are necessary because the measurements use different units and scales. CO2 emissions are represented as percentage changes, while ocean pH is represented as absolute changes.</p>
+<p>The horizontal dashed line represents zero change in both panels. Values above this line indicate increases, while values below it indicate decreases. Looking at the two panels together helps us explore whether changes in emissions and ocean pH appear to follow similar patterns over time.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<div class="cell-output-display html-fill-item html-fill-container">
+<img src="ocean_acidification_dashboard_files/figure-html/annual-changes-over-time-1.png" class="img-fluid quarto-dashboard-img-contain">
+</div>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>The Pearson correlation coefficient is <strong>0.107</strong>.</p>
+<p>The linear regression model has an R-squared value of <strong>0.011</strong>.</p>
+<p>The analysis includes <strong>35</strong> consecutive-year comparisons.</p>
+<p>The Pearson correlation coefficient describes the direction and strength of the linear relationship between annual changes in CO2 emissions and annual changes in surface-ocean pH. A negative correlation indicates that increases in CO2 emissions tend to be associated with decreases in surface-ocean pH. A positive correlation indicates that the two measurements tend to increase or decrease together. A value closer to zero indicates a weaker linear relationship.</p>
+<p>The R-squared value describes the proportion of variation in annual pH changes that is explained by the linear regression model using annual CO2 emissions changes. A higher R-squared value indicates that the model accounts for a larger proportion of the observed variation, while a lower value suggests that other factors may explain more of the variation.</p>
+<p>These statistics help describe the relationship between the two measurements, but they do not establish that changes in emissions directly cause changes in ocean pH.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>Together, the two visualizations provide different perspectives on the relationship between global CO2 emissions and surface-ocean pH. The scatterplot illustrates the overall association between annual changes in the two measurements, while the time-series visualization shows how those changes vary across individual years.</p>
+<p>The Pearson correlation and R-squared values provide additional information about the strength and direction of the linear relationship. A negative association would be consistent with the expectation that increasing CO2 emissions are related to decreasing ocean pH. However, the strength of this relationship must be considered alongside the limitations of the datasets and the analysis.</p>
+<p>Several limitations should be considered:</p>
+<ul>
+<li><strong>Uneven ocean sampling:</strong> GLODAP measurements are collected from different locations, and some years contain substantially more observations than others. The annual median may therefore be influenced by which locations were sampled in a particular year.</li>
+<li><strong>Limited time overlap:</strong> Only years represented in both datasets can be included. Requiring consecutive-year observations further reduces the number of comparisons available for analysis.</li>
+<li><strong>Ocean response time:</strong> The ocean absorbs atmospheric CO2 over time. Changes in emissions may therefore not correspond immediately with changes in ocean pH.</li>
+<li><strong>Other environmental factors:</strong> Ocean pH is also influenced by temperature, biological activity, salinity, and ocean circulation. These factors may contribute to changes that are not explained by global CO2 emissions alone.</li>
+<li><strong>Global aggregation:</strong> The analysis uses one annual median for all qualifying surface-ocean measurements. This can hide regional differences, especially because the geographic locations sampled may vary from year to year.</li>
+<li><strong>Correlation does not establish causation:</strong> Even if the analysis identifies a relationship between the two measurements, it cannot establish that changes in global CO2 emissions directly caused the observed annual changes in ocean pH.</li>
+</ul>
+<p>Overall, this analysis provides a way to investigate whether annual changes in global CO2 emissions correspond with annual changes in surface-ocean pH. The results should be interpreted as an association between two sets of annual measurements rather than evidence of a direct causal relationship. Future analysis could examine regional ocean measurements, account for possible time delays, and include additional environmental variables to better understand the factors associated with ocean acidification.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+</div>
+</div>
+<div id="research-question-2" class="dashboard-page tab-pane grid-skip html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-research-question-2">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content) minmax(3em, max-content) minmax(3em, max-content) minmax(3em, 1fr) minmax(3em, 1fr) minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<strong>Is there a statistically significant difference in average seawater pH and its rate of decline between the Northern Hemisphere and the Southern Hemisphere?</strong>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>Atmospheric CO2 dissolves into seawater to form carbonic acid, lowering seawater pH and driving ocean acidification. Because marine organisms that build shells and skeletons from calcium carbonate depend on stable ocean chemistry, declining pH can harm marine populations and broader food webs.</p>
+<p>Comparing the Northern and Southern Hemispheres highlights how differences in emissions, landmass, and ocean circulation shape ocean acidity. Our exploratory plots show higher total CO2 emissions and distinct seawater pH patterns in the Northern Hemisphere alongside lower emissions and separate pH trends in the Southern Hemisphere. Examining both average seawater pH and its rate of decline across hemispheres helps clarify whether acidification levels and rates differ significantly between regions.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>To evaluate whether average seawater pH and its rate of decline differ significantly between the Northern and Southern Hemispheres, we analyze the combined hemispheric dataset across year, hemisphere, mean pH, and total CO2 emissions.</p>
+<p>We compare average seawater pH and pH decline rates over time between the Northern and Southern Hemispheres while accounting for differing observation windows across regions. Using ggplot2, we plot LOESS-smoothed, standardized trends of total CO2 and average seawater pH over time by hemisphere, as well as a scatterplot of average seawater pH against total CO2 with linear regression lines by hemisphere. Finally, we pair these visual patterns with formal statistical tests comparing average seawater pH and pH decline rates across hemispheres to determine whether observed differences are statistically significant.</p>
+<p>#Data Cleaning</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr) minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>This visualization examines how trends in total CO2 emissions and average seawater pH vary over time for the Northern and Southern Hemispheres. Unlike the scatterplot, which plots raw total CO2 emissions against average seawater pH with linear trend lines, this graph shows how both measurements move across years and helps reveal when each series rises or falls or shifts at different times. Both variables are plotted on a shared standardized vertical axis (scale()), with solid lines for CO2 emissions and dashed lines for seawater pH, colored by hemisphere—where 0 represents each series’ mean, positive values sit above 0, and negative values sit below 0.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<div class="cell-output-display html-fill-item html-fill-container">
+<img src="ocean_acidification_dashboard_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid quarto-dashboard-img-contain">
+</div>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr) minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>This visualization compares total CO2 emissions with average seawater pH across the Northern and Southern Hemispheres, plotting each data point and fitting a separate linear trend line for each hemisphere. It highlights the overall linear relationship between emissions and pH in each group—showing a downward pH slope across a broader emissions range in the Northern Hemisphere versus a steeper slope over a tightly clustered, narrow low-emission range with wider vertical pH scatter in the Southern Hemisphere.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<div class="cell-output-display html-fill-item html-fill-container">
+<div class="plotly html-widget html-fill-item html-fill-container" id="htmlwidget-47d2e3a52c277add4f3b" style="width:100%;height:406px;"></div>
+<script type="application/json" data-for="htmlwidget-47d2e3a52c277add4f3b">{"x":{"visdat":{"713f6ab36c6e":["function () ","plotlyVisDat"]},"cur_data":"713f6ab36c6e","attrs":{"713f6ab36c6e":{"x":{},"color":{},"colors":["#F8766D","#00BFC4"],"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"y":{},"type":"scatter","mode":"lines","name":{},"inherit":true},"713f6ab36c6e.1":{"x":{},"color":{},"colors":["#F8766D","#00BFC4"],"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"y":{},"type":"scatter","mode":"lines","name":{},"line":{"dash":"dash"},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"CO2 Emissions and Seawater pH Trends","xaxis":{"domain":[0,1],"automargin":true,"title":"Year","gridcolor":"#eeeeee","zeroline":false},"yaxis":{"domain":[0,1],"automargin":true,"title":"Standardized Value","gridcolor":"#eeeeee","zeroline":false},"legend":{"title":{"text":"Hemisphere / Measurement"}},"plot_bgcolor":"white","hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[1977,1982,1983,1984,1986,1988,1989,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"y":[0.098717870000928881,0.12134310064024602,0.13863820881296185,0.1800031246747347,0.25082620708044667,0.35702699588407782,0.3785621345295998,0.45365761047352787,0.39635070447462151,0.41041722571198164,0.42328336314736031,0.45844849643806862,0.50463165199789528,0.50720171872779152,0.49789006059608909,0.52961067841376064,0.58074722255924749,0.5923747684648033,0.63815773318340974,0.73816499468778474,0.80050965212132474,0.87922365814479975,0.94540423985210698,1.0073190786370978,1.0443850961696595,1.0060553690757172,1.1363232595176198,1.2205495985119847,1.2499925755752144,1.2762980217896986,1.2903613083921468,1.2837635863810566,1.2846894142569909,1.3276684057609982,1.3854486367922456,1.3939073210563624,1.2839957010137732,1.4129562109894047,1.4427992096627458,1.4880875556135027],"type":"scatter","mode":"lines","name":"Northern – CO2 emissions","marker":{"color":"rgba(248,118,109,1)","line":{"color":"rgba(248,118,109,1)"}},"textfont":{"color":"rgba(248,118,109,1)"},"error_y":{"color":"rgba(248,118,109,1)"},"error_x":{"color":"rgba(248,118,109,1)"},"line":{"color":"rgba(248,118,109,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1991,1992,1993,1994,1995,1996,1997,1999,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2021,2022,2023],"y":[-1.1409302332351072,-1.1393231890309288,-1.1351931932951496,-1.1315843513346271,-1.1258598171671903,-1.1192152053671012,-1.1119378650632994,-1.106453155564207,-1.1042229755946733,-1.1061413961768434,-1.098037537004066,-1.0892104062147068,-1.0897206746154051,-1.085190138818612,-1.076788115689346,-1.0728049994042048,-1.0738683772666391,-1.0647530910267673,-1.0570469455848399,-1.0527860341905702,-1.0528485934615732,-1.0474510242152735,-1.0462942604085099,-1.0483743992401242,-1.0470884699087231,-1.0443008315964624,-1.0371960578918786,-1.0421020609546872,-1.0353414141645731,-1.0337269563277189],"type":"scatter","mode":"lines","name":"Southern – CO2 emissions","marker":{"color":"rgba(0,191,196,1)","line":{"color":"rgba(0,191,196,1)"}},"textfont":{"color":"rgba(0,191,196,1)"},"error_y":{"color":"rgba(0,191,196,1)"},"error_x":{"color":"rgba(0,191,196,1)"},"line":{"color":"rgba(0,191,196,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1977,1982,1983,1984,1986,1988,1989,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"y":[-1.7224151481830823,0.65453837036494777,0.26183630398654895,1.7588903606412152,0.73963306762002212,0.30768563813300837,0.84341726591816302,0.80237432173930023,0.35520004355240725,1.3072018843338431,-0.06787950151245857,0.89321101317851959,1.2754281270003356,1.1735893823623724,1.138441336737239,1.0418124261450157,1.5491173709935731,1.0700577767118453,1.2849908409781314,0.7659408588895118,0.94079490485365591,0.68538830591809297,0.95501427277913165,0.09227441584779307,-0.15769685496814517,-1.4191195001547958,0.12003422009220459,-0.16694393588174716,0.20615105106755729,-0.71091882363392733,1.9464817096214087,-0.83609493186755124,-0.66443451386541119,-0.79897697386129451,-1.0255869109677482,-0.13166282677490868,-0.36024413757182444,-1.111929765715711,-1.9168382542637019,-1.3482436278651617],"type":"scatter","mode":"lines","name":"Northern – Seawater pH","line":{"color":"rgba(248,118,109,1)","dash":"dash"},"marker":{"color":"rgba(248,118,109,1)","line":{"color":"rgba(248,118,109,1)"}},"textfont":{"color":"rgba(248,118,109,1)"},"error_y":{"color":"rgba(248,118,109,1)"},"error_x":{"color":"rgba(248,118,109,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":[1991,1992,1993,1994,1995,1996,1997,1999,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2021,2022,2023],"y":[-0.4337205095508716,-0.19008228686865908,-0.79175322534151094,0.36459293893430977,1.0042719730507892,1.1313349921427771,0.5068064095186543,0.44057868995753424,-0.2724336653756283,0.43438497096631079,0.56947054600122138,0.39121105556799335,0.32040130477304424,-1.6410037254462984,-0.67367821718454168,-0.43060066661361124,0.34373428403786366,-0.52041574523008605,0.58753485774024994,-0.048518215352264533,-0.75478094497684078,-0.40398432095382208,-1.6099927233693714,-1.2311236326241528,-0.18063391805988788,-0.96948604783431602,-0.64555055877682177,-3.1276785780029113,-1.8956398819425127,-0.0037647215650146804],"type":"scatter","mode":"lines","name":"Southern – Seawater pH","line":{"color":"rgba(0,191,196,1)","dash":"dash"},"marker":{"color":"rgba(0,191,196,1)","line":{"color":"rgba(0,191,196,1)"}},"textfont":{"color":"rgba(0,191,196,1)"},"error_y":{"color":"rgba(0,191,196,1)"},"error_x":{"color":"rgba(0,191,196,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>Together, the two visualizations provide different perspectives on the relationship between CO2 emissions and seawater pH across the Northern and Southern Hemispheres. The scatterplot (“Relationship Between CO2 Emissions and Seawater pH”) illustrates the overall linear association between total CO2 emissions and average seawater pH with separate trend lines by hemisphere, while the time-series visualization (“Smoothed CO2 Emissions and Seawater pH Trends”) shows how LOESS-smoothed standardized values of both variables change over the years.</p>
+<p>The linear trend lines and smoothed trajectories provide additional information about the direction and pattern of these relationships across hemispheres. A downward slope in seawater pH alongside rising CO2 emissions would be consistent with the expectation that increasing CO2 emissions are associated with lower ocean pH. However, the strength and reliability of these patterns must be considered alongside the limitations of the datasets and the visualizations.</p>
+<strong>Several limitations should be considered:</strong>
+<p>-<strong>Uneven ocean sampling and narrow emission range</strong>: Seawater pH measurements are collected from specific sampling locations and years, and some years or regions contain fewer observations than others. In the Southern Hemisphere, total CO2 emissions remain tightly clustered near the low end of the scale, leaving a narrow horizontal range and wide vertical scatter in pH that make the fitted slope less informative.</p>
+<p>-<strong>Different time coverage by hemisphere</strong>: In the time-series plot, the Southern Hemisphere series begins later (around 1990) than the Northern Hemisphere series (late 1970s), limiting how far back comparisons can be made between hemispheres.</p>
+<p>Overall, these two visualizations provide a way to examine how total CO2 emissions and average seawater pH relate both across emission levels and over time in each hemisphere. The results should be interpreted as associations rather than proof of a direct causal relationship. Future analysis could examine regional ocean measurements, account for possible time delays, and incorporate additional environmental variables to better understand the factors associated with changes in seawater pH.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+</div>
+</div>
+<div id="research-question-3" class="dashboard-page tab-pane grid-skip html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-research-question-3">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content) minmax(3em, max-content) minmax(3em, max-content) minmax(3em, 1fr) minmax(3em, 1fr) minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<strong>Do different ocean regions experience different rates of acidification in relation to changes in global CO2 emissions?</strong>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>This question investigates whether the impact of rising global CO2 emissions on surface ocean pH is the same across the globe or if it differs across polar, temperate and tropical regions, and experiences distinct rates, patterns and predictability of acidification.</p>
+<p>As CO2 emissions accumulate in the atmosphere, the ocean absorbs a significant amount of this carbon, affecting global ocean acidification. However, these physical and chemical changes in the ocean are not uniform across regions.</p>
+<p>Latitude significantly affects how rapidly and predictably oceans acidify. Polar waters are characterized by cold temperatures which naturally increase CO2 solubility along with dynamic sea-ice melting. Tropical waters are characterized by warm temperatures and stable CO2 level, however, species like coral reefs are sensitive to small pH shifts. Temperate waters serve as transitional zones which experience moderate seasonal fluctuations and increased industrial and coastal influences.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>To examine these regional variations, we classified the oceans into three geographic zones based on latitude. Polar zones include oceans whose absolute latitude is greater than or equal to 60 degrees. Tropical zones include oceans whose absolute latitude is less than or equal to 23.5 degrees and temperature zones include oceans whose absolute latitude ranges from 23.5 degrees to 60 degrees.</p>
+<p>First we cleaned the dataset to retain valid coordinates, year and pH measurements. We then computed the annual median surface ocean pH for each region to minimize the influence of outliers. Next, we integrated these median pH values into global annual CO2 levels using an inner join by year. Finally, we used a z-score to standardize the data since both measurements used different units of measurement.</p>
+<p>Finally, our two visualizations for this question is a standardized time-series facet which compares global CO2 emissions trajectories against regional ocean pH changes over time. The second graph is a faceted scatter plot with a linear regression line which compares global CO2 emissions and median surface ocean pH in each region.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<div class="cell-output-display html-fill-item html-fill-container">
+<img src="ocean_acidification_dashboard_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid quarto-dashboard-img-contain">
+</div>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<div class="cell-output-display html-fill-item html-fill-container">
+<img src="ocean_acidification_dashboard_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid quarto-dashboard-img-contain">
+</div>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>This first visualization is a time series graph that looks at changes from the late 1970s through the early 2020s. The top graph displays global CO2 emissions while the bottom graph displays surface ocean pH trajectories separated into the polar, tropical and temperate regions.</p>
+<p>Since the emissions and pH values use different units of measurement, the values are plotted on a z-score vertical axis where 0 represents the long term average. Values above the 0 indicate years that are higher than the average while values below the 0 indicate years which are lower than the average.</p>
+<p>We found that CO2 emissions increase steadily over time. In the 1970s, the standard unit was -1.3 and it increased to +1.5 by the 2020s. In the bottom panel we see that all three oceans show a long term decline from positive standardized values in the 1980s and 1990s to negative values starting in the 2010s which mirrors the rise in global emissions. Lastly, the three regions don’t decline at the same pace. Polar waters show extreme year to year swings which included a large upward spike in 2014 with a +3.7. Temperate and topical regions however show somewhere downward paths after 2000.</p>
+<p>The second graph is a three panel scatterplot that compares the annual CO2 emissions on the horizontal axis against the median surface ocean pH on the vertical axis across the three regions.</p>
+<p>Each blue point represents a single year’s observation in that specific region, while the dark red line represents the regression trendline and the shaded gray areas around it represent the 95% confidence interval. Viewing the regions side by side makes it easier to compare the steepness of the acidification and how tightly the data points follow the trend line in each climate zone.</p>
+<p>Every panel shows a downward trend which confirms that higher global CO2 levels correspond with lower pH across all the oceans in each region. The Polar panel shows the widest scatter of points, ranging from 8.0 to 8.45 pH levels, which creates a wide shaded confidence band. This tells us that while polar regions acidify slowly over time, local conditions cause bigger variations in pH year to year. In both temperate and tropical regions, the points cluster around the downward trendline and have narrower confidence bands. Tropical waters show the tightest pattern (the range of pH stays between 8.03-8.15) which indicates a steady and predictable pattern of decline in pH as CO2 emissions rise globally.</p>
+<p><strong>Several limitations should be considered:</strong> This analysis indicates that while every ocean region has different responses to the increase in global CO2 emissions, the stability and predictability of that trend vary based on latitude. Tropical and temperature waters show smooth and steady responses to the CO2 emissions, whereas polar waters experience high variability.</p>
+<p>Some limitations to note are that research cruises visit polar and remote regions far less frequently than they visit tropical or temperate regions which can lead to smaller or less consistent data sampling in extreme latitudes. Regional pH is also greatly influenced by local factors such as temperature fluctuations, freshwater runoff etc, which can sometimes mask the signal of global emissions. Lastly, broadly grouping all the oceans into three zones hides smaller localized dynamics.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+</div>
+</div>
+<div id="conclusion-and-coding-notes" class="dashboard-page tab-pane grid-skip html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-conclusion-and-coding-notes">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, 1fr); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr) minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>This project explored the relationship between global CO2emissions and changes in surface-ocean pH using two datasets: Our World in Data’s Annual CO2Emissions dataset and GLODAPv3. Through three research questions, we examined how annual changes in emissions relate to ocean pH, how patterns differ between the Northern and Southern Hemispheres, and how surface-ocean pH varies across polar, temperate, and tropical regions.</p>
+<strong>Key Findings</strong>
+<ul>
+<li><p><strong>Research Question 1:</strong> We compared year-to-year percentage changes in global CO2 emissions with year-to-year changes in median surface-ocean pH. The Pearson correlation coefficient was <strong>0.107</strong>, and the linear regression model had an R-squared value of <strong>0.011</strong>. These results describe the strength and direction of the relationship between annual changes in the two measurements. Together, the scatterplot and time-series visualization show how these changes vary over time. However, the relationship should be interpreted as an association rather than evidence that annual changes in emissions directly cause immediate changes in ocean pH.</p></li>
+<li><p><strong>Research Question 2:</strong> Our visualizations showed different patterns in the Northern and Southern Hemispheres. The Northern Hemisphere had higher total CO2emissions and a broader range of emission values, while the Southern Hemisphere had lower emissions and a narrower range. Both hemispheres displayed downward trends in seawater pH as emissions increased. However, the Southern Hemisphere had greater variation in pH across its narrower emission range, making its regression trend less informative. The time-series visualization also showed that the available observations began later for the Southern Hemisphere. Although these patterns suggest differences between the hemispheres, our current analysis does not include a formal statistical significance test, so we cannot conclude whether the differences are statistically significant.</p></li>
+<li><p><strong>Research Question 3:</strong> Our regional analysis showed that surface-ocean pH generally declined across polar, temperate, and tropical regions while global CO2emissions increased. However, the patterns varied by region. Polar waters showed the greatest year-to-year fluctuations, including a noticeable upward spike in 2014. Temperate and tropical waters showed more consistent downward patterns, with tropical waters displaying the narrowest range of pH values and the closest clustering around the regression trendline. These patterns suggest that changes in ocean pH are not uniform across geographic regions. However, because the same global CO2emissions measurements were compared with each region’s pH data, these results show regional pH patterns alongside global emissions trends rather than differences in regional CO2emissions.</p></li>
+</ul>
+<p><strong>Overall,</strong> our findings illustrate how rising global CO2emissions and declining surface-ocean pH are related over time, while also highlighting differences in observed pH patterns across hemispheres and ocean regions. The results are consistent with the broader connection between atmospheric CO2and ocean acidification, but several limitations affect how they should be interpreted. GLODAPv3 measurements are not collected evenly across all locations or years, and some regions have substantially fewer observations than others. Additionally, ocean pH is influenced by other factors, including temperature, salinity, biological activity, freshwater input, and ocean circulation. Our use of annual averages and medians can also hide smaller-scale regional differences.</p>
+<p>Ultimately, this project demonstrates the value of combining global emissions data with oceanographic measurements to investigate changes in ocean chemistry. While our analysis identifies patterns and associations that are consistent with ocean acidification, further research using more consistent regional sampling, formal statistical tests, and additional environmental variables would help provide a more complete understanding of how and why ocean acidification varies across the world’s oceans.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+</div><div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>This project was completed using <strong>R and Quarto</strong> to clean, analyze, and visualize data from two publicly available datasets: Our World in Data’s Annual CO2 Emissions dataset and GLODAPv3.</p>
+<strong>Additional R Functions and Syntax</strong>
+<ul>
+<li><p><strong><code>mutate()</code>:</strong> We use <code>mutate()</code> to create new variables and transform existing columns throughout our analysis. For example, we use it to convert years into integers, create a new <code>pH</code> column from the original pH measurements, calculate year-to-year changes in CO2 emissions and ocean pH, classify ocean observations into polar, temperate, and tropical regions, and standardize measurements for comparison. This allows us to prepare variables for our visualizations and statistical analyses while keeping the original data columns available.</p></li>
+<li><p><strong><code>filter()</code>:</strong> We use <code>filter()</code> to select specific rows from our datasets based on conditions relevant to our research questions. For example, we use it to select global CO2 emissions, keep ocean measurements from the upper 10 meters, remove observations with missing or invalid values, and retain only consecutive years when calculating annual changes. We also use it to select observations with valid geographic coordinates and pH measurements for our regional analysis. This helps ensure that our analysis focuses on relevant and reliable observations.</p></li>
+<li><p><strong><code>summarize()</code>:</strong> We use summarize() to calculate the median surface-ocean pH for each ocean region and year in Research Question 3. By grouping the data by region and year, this function combines individual ocean measurements into one representative pH value for each group. We use these summarized values alongside annual global CO2 emissions to compare pH patterns across different latitudes. Calculating the median helps reduce the influence of unusually high or low measurements, while using n() to count observations allows us to track sample sizes and identify years with limited data. This helps us understand why polar regions show greater year-to-year fluctuations than other regions.</p></li>
+<li><p><strong><code>cor()</code>:</strong> We use <code>cor()</code> to calculate the Pearson correlation coefficient between year-to-year percentage changes in global CO2 emissions and absolute changes in surface-ocean pH. This statistic measures the direction and strength of the linear relationship between the two variables. We use it alongside our scatterplot and linear regression model to evaluate whether annual changes in emissions are associated with changes in ocean pH. A correlation coefficient provides a numerical measure of this relationship that cannot be determined as precisely by looking at the visualization alone.</p></li>
+</ul>
+<strong>Other Functions and Syntax</strong>
+<ul>
+<li><p><strong><code>CoordinateCleaner (data(countryref))</code>:</strong> Used in order to access its built-in <code>countryref</code> reference dataset of geographic centroids, since the CO2 emissions dataset contained only 3-letter country codes (<code>Code</code>) rather than latitude and longitude coordinates. Filtering <code>countryref</code> to country entries and calculating the median coordinates for each country created a lookup table to classify each country into the Northern or Southern Hemisphere.</p></li>
+<li><p><strong><code>median(..., na.rm = TRUE)</code> and <code>.groups = "drop"</code>:</strong> Used to summarize country coordinates without allowing outlier territories to skew a country’s center point, while <code>na.rm = TRUE</code> ensured missing coordinate entries were not included in the calculation. Adding <code>.groups = "drop"</code> ungrouped the summary table afterward so subsequent joins and mutations would not remain tied to the prior grouping structure.</p></li>
+<li><p><strong><code>grepl()</code> and <code>.data[[co2_column]]</code>:</strong> Used to locate and reference the annual CO2 emissions column. Searching column names with <code>grepl("^Annual CO", ..., ignore.case = TRUE)</code> identified the exact column name, and passing it into <code>.data[[co2_column]]</code> inside <code>summarize()</code> allowed us to sum the target variable programmatically.</p></li>
+<li><p><strong><code>geom_smooth(method = "lm", se = FALSE)</code>:</strong> Used to overlay a separate linear trend line for each hemisphere (<code>color = hemisphere</code>) on top of the scatter points so the overall relationship between total CO2 emissions and average seawater pH is easier to compare visually. Setting <code>method = "lm"</code> fits a straight linear regression line rather than a default smoother, while <code>se = FALSE</code> hides the shaded confidence band so the plot stays clean and uncluttered.</p></li>
+<li><p><strong><code>case_when()</code>:</strong> We use <code>case_when()</code> to classify continuous ocean latitude values into three geographic regions: polar, temperate, and tropical. By checking multiple conditions, this function assigns each ocean measurement to the appropriate region based on its latitude. This allows us to group and compare pH measurements across different ocean regions in Research Question 3. Unlike <code>filter()</code>, which selects rows based on conditions, <code>case_when()</code> creates a new categorical variable that labels each observation. We learned how to use <code>case_when()</code> by reviewing the dplyr documentation and its examples.</p></li>
+<li><p><strong><code>scale()</code>:</strong> We use <code>scale()</code> to standardize global CO2 emissions and surface-ocean pH measurements so they can be compared on the same scale despite having different units and ranges. The function converts the raw values into z-scores by subtracting the mean and dividing by the standard deviation. This makes it easier to compare patterns and trends between the two variables in our visualizations. Unlike <code>mutate()</code> or <code>filter()</code>, which transform or select data without standardizing its distribution, <code>scale()</code> centers the values around zero and adjusts them based on their variability. We learned how to use <code>scale()</code> by reviewing R standardization examples and online resources.</p></li>
+</ul>
+<strong>Packages Used</strong>
+<ul>
+<li><code>tidyverse</code>: Data cleaning, manipulation, and visualization.</li>
+<li><code>lubridate</code>: Date-related functions.</li>
+<li><code>scales</code>: Formatting values and graph labels.</li>
+<li><code>patchwork</code>: Combining visualizations.</li>
+<li><code>CoordinateCleaner</code>: Accessing geographic reference data for the hemispheric analysis.</li>
+</ul>
+<strong>Important Data Cleaning Steps</strong>
+<ul>
+<li>Replaced missing-value codes (<code>-9999</code>) in the GLODAPv3 dataset with <code>NA</code>.</li>
+<li>Filtered ocean measurements to include observations from the upper 10 meters of the ocean.</li>
+<li>Kept observations with valid pH measurements and the selected quality-control flag.</li>
+<li>Filtered the emissions dataset to use global (<code>World</code>) annual CO2 emissions.</li>
+<li>Combined annual emissions and ocean pH measurements by year.</li>
+</ul>
+<strong>Analysis Techniques and Functions</strong>
+<ul>
+<li><code>group_by()</code> and <code>summarize()</code> to calculate annual and regional pH statistics.</li>
+<li><code>inner_join()</code> to combine the emissions and ocean datasets.</li>
+<li><code>lag()</code> to calculate year-to-year changes.</li>
+<li><code>lm()</code> to fit linear regression models.</li>
+<li><code>scale()</code> to standardize values for comparing trends across different measurements.</li>
+<li><code>case_when()</code> to classify ocean observations into polar, temperate, and tropical regions.</li>
+<li><code>ggplot()</code> to create scatterplots, time-series graphs, and regional comparisons.</li>
+</ul>
+<strong>Additional Notes</strong>
+<p>All visualizations and statistical analyses were created in R. The dashboard was rendered using Quarto and includes the data preparation, research questions, visualizations, and interpretations in one interactive report.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div id="3ade8a4a-fb1d-4a6c-8409-ac45482d5fc9" class="hidden html-fill-item html-fill-container">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /container fluid -->
+
+<script type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (_event) {
+  if (window.bslib.Card) {
+    window.bslib.Card.initializeAllCards();
+  }
+}); 
+</script>
+  
+
+
+
+</body></html>
